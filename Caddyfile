@@ -3,7 +3,7 @@
     email sharmavansh.3777@gmail.com
 }
 
-catchmusic.me , www.catchmusic.me {
+catchmusic.me , www.catchmusic.me, http://localhost:3000 {
     encode gzip zstd
 
     reverse_proxy web:3000

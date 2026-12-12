@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "PORT=3001 bun src/index.ts",
-    "start": "bun src/index.ts"    },
+    "start": "bun src/index.ts"
+  },
   "devDependencies": {
     "@types/bun": "latest"
   },
@@ -15,10 +16,11 @@
   "dependencies": {
     "@repo/db": "workspace:*",
     "@repo/queue": "workspace:*",
-    "drizzle-orm": "^0.45.1",
+    "@repo/recommendation": "workspace:*",
     "@types/axios": "^0.14.4",
     "axios": "^1.14.0",
     "bullmq": "^5.71.1",
+    "drizzle-orm": "^0.45.1",
     "ioredis": "^5.10.1"
   }
 }
