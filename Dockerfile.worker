@@ -4,5 +4,5 @@ COPY . .
 RUN bun install --filter worker
 ENV NODE_ENV=production PORT=3001
 EXPOSE 3001
-WORKDIR /app/apps/worker
+WORKDIR /apps/worker
 CMD ["bun", "src/index.ts"]
