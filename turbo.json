@@ -8,7 +8,9 @@
       "outputs": [".next/**", "!.next/cache/**"],
       "env": [
               "JIO_SAVAAN_WORKER",
-              "REDIS_URL"
+              "REDIS_URL",
+              "NODE_ENV",
+              "REDIS_URL_DEP"
             ]
     },
     "lint": {
