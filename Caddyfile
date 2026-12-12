@@ -1,0 +1,22 @@
+
+{
+    email sharmavansh.3777@gmail.com
+}
+
+catchmusic.me , www.catchmusic.me {
+    encode gzip zstd
+
+    reverse_proxy web:3000
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+    }
+
+    log {
+        output stdout
+        format console
+    }
+}

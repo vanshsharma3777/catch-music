@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
 import { db, downloadUrl, song } from "@repo/db";
 import { eq } from "drizzle-orm";
-import { authOptions } from "../../../lib/config/authOptions";
 import { redis } from "../../../lib/config/redis";
 import { getUser } from "../../../lib/getUser";
 
@@ -13,17 +12,21 @@ export async function GET( request: Request,{ params }: { params: Promise<{ sing
         return NextResponse.json({
             success: false,
             error: "Unauthenticated"
-        }, { status: 400 })
+        }, { status: 401 })
     }
 
     if (singersId.length === 0) {
         return NextResponse.json({
             success: false,
             error: "Singers Id not found"
-        }, { status: 501 })
+        }, { status: 400 })
     }
     let songs: any;
-    songs = await redis.get(`singerId:${singersId}`)
+    const cachedSongs = await redis.get(`singerId:${singersId}`);
+
+    if (cachedSongs) {
+        songs = JSON.parse(cachedSongs);
+    }
     if (songs) {
         console.log("redis hit")
         console.log("songs from redis", songs)
@@ -34,7 +37,7 @@ export async function GET( request: Request,{ params }: { params: Promise<{ sing
             return NextResponse.json({
                 success: true,
                 msg: "No song found"
-            }, { status: 502 })
+            }, { status: 200 })
         }
         console.log("redis miss")
         console.log("songs from db", songs)
@@ -47,7 +50,12 @@ export async function GET( request: Request,{ params }: { params: Promise<{ sing
         })
     )
 
-    await redis.set(`singerId:${singersId}`, songs, { ex: 600 })
+    await redis.set(
+        `singerId:${singersId}`,
+        JSON.stringify(songs),
+        "EX",
+        600
+    );
     console.log("downloadUrlOfAllSongs ", downloadUrlOfAllSongs)
     return NextResponse.json({
         success: true,

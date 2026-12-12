@@ -1,22 +1,43 @@
-# Build context = repo root. Debian (not alpine): onnxruntime-node needs glibc.
-FROM oven/bun:1.3.6 AS build
+# Build context = repository root
+# Debian-based image required for onnxruntime-node (glibc).
+
+FROM oven/bun:1.3.6 AS base
+
 WORKDIR /app
 
+# Install workspace dependencies
+FROM base AS deps
+
 COPY . .
-RUN bun install --filter web --filter worker
+
+RUN bun install --filter web
+
+# Build Next.js application
+FROM deps AS builder
 
 ARG JIO_SAVAAN_WORKER=""
-ARG UPSTASH_REDIS_REST_URL="http://srh:80"
-ARG UPSTASH_REDIS_REST_TOKEN="build-placeholder"
-ENV JIO_SAVAAN_WORKER=$JIO_SAVAAN_WORKER \
-    UPSTASH_REDIS_REST_URL=$UPSTASH_REDIS_REST_URL \
+
+ENV JIO_SAVAAN_WORKER=${JIO_SAVAAN_WORKER} \
     NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app/apps/web
-RUN bunx next build
 
-FROM build AS web
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+RUN bun run build
+
+# Production image
+FROM base AS runner
+
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+WORKDIR /app
+
+COPY --from=builder /app/apps/web/.next/standalone ./
+COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
+COPY --from=builder /app/apps/web/public ./apps/web/public
+
 EXPOSE 3000
-WORKDIR /app/apps/web
-CMD ["bun", "run", "start"]
+
+CMD ["bun", "apps/web/server.js"]

@@ -7,4 +7,5 @@ apps/mobile
 .env
 .env.*
 !.env.example
-**/*.md
+**/*.
+.github

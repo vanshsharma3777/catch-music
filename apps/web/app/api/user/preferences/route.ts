@@ -1,6 +1,5 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { authOptions } from "../../../lib/config/authOptions";
 import { redis } from "../../../lib/config/redis";
 import { db, users } from "@repo/db";
 import { eq } from "drizzle-orm";
@@ -23,9 +22,11 @@ type PrefsPayload = {
   };
 };
 
-async function readCache(key: string): Promise<PrefsPayload | null> {
+async function readCache<T>(key: string): Promise<T | null> {
   try {
-    return await redis.get<PrefsPayload>(key);
+    const res = await redis.get(key);
+    if (!res) return null;
+     return JSON.parse(res)
   } catch (err) {
     console.error("Redis read failed:", err);
     return null;
@@ -34,7 +35,7 @@ async function readCache(key: string): Promise<PrefsPayload | null> {
 
 async function writeCache(key: string, payload: PrefsPayload) {
   try {
-    await redis.set(key, payload, { ex: USER_PREFS_TTL_SECONDS });
+    await redis.set(key, JSON.stringify(payload), "EX", USER_PREFS_TTL_SECONDS );
     console.log("Written on redis (preferences)")
   } catch (err) {
     console.error("Redis write failed:", err);

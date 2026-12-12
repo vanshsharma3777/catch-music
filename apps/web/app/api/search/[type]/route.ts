@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
-import { authOptions } from "../../../lib/config/authOptions";
 import { db, users } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { storeArtists } from "../../../lib/storeArtists";
@@ -11,10 +10,8 @@ import { deduplicateSongs } from "../../../lib/deduplicateSongs";
 import { redis } from "../../../lib/config/redis";
 import { getUser } from "../../../lib/getUser";
 
-const MAX_LIMIT = 50; // hard cap so a client can't ask for huge pages
-
-// Redis key for a songs search.
-// Page 1 keeps the old key so songs you already cached stay valid.
+const MAX_LIMIT = 50;
+const LIMIT=60 * 60 * 24 * 7
 const songsCacheKey = (normalizedQuery: string, page: number) =>
   page <= 1 ? `songs:${normalizedQuery}` : `songs:${normalizedQuery}:p${page}`;
 
@@ -88,11 +85,9 @@ export async function POST(
 
     const limit = Math.min(Math.max(1, Math.floor(rawLimit)), MAX_LIMIT);
 
-    // The client sends a 1-based page. Missing/invalid page = 1 (old behaviour).
     const rawPage = Number(body.page);
     const page = Number.isInteger(rawPage) && rawPage >= 1 ? rawPage : 1;
-    // JioSaavn-style APIs count pages from 0. If your upstream counts from 1,
-    // change this to `const upstreamPage = page;`
+
     const upstreamPage = page - 1;
 
     console.log("came in /search/type");
@@ -101,7 +96,7 @@ export async function POST(
     const cacheKey = songsCacheKey(normalizedQuery, page);
 
     if (type === "songs") {
-      const cachedSongs = await redis.get<Song[]>(cacheKey);
+      const cachedSongs = await redis.get(cacheKey);
 
       if (cachedSongs) {
         console.log("Redis HIT:", cacheKey);
@@ -138,9 +133,7 @@ export async function POST(
 
       // Don't cache an empty page: it may be a temporary upstream hiccup.
       if (filteredSongs.length > 0) {
-        await redis.set(cacheKey, filteredSongs, {
-          ex: 60 * 60 * 24 * 7,
-        });
+        await redis.set(cacheKey, JSON.stringify(filteredSongs), "EX",LIMIT );
         console.log("Redis SET:", cacheKey);
       }
 

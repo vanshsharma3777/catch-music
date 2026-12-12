@@ -13,8 +13,9 @@ const PLAYABLE_TTL = 60 * 60 * 6; // 6h
 async function loadPlayable(id: string): Promise<Song | null> {
   const key = `song:playable:${id}`;
   try {
-    const hit = await redis.get<Song>(key);
-    if (hit) return hit;
+    const hit = await redis.get(key)
+    if (hit) return  JSON.parse(hit) as Song;
+;
   } catch {}
 
   try {
@@ -26,7 +27,7 @@ async function loadPlayable(id: string): Promise<Song | null> {
     const song = (Array.isArray(d) ? d[0] : d?.songs?.[0]) as Song | undefined;
     if (!song?.id) return null;
     try {
-      await redis.set(key, song, { ex: PLAYABLE_TTL });
+      await redis.set(key,  JSON.stringify(song),"EX",PLAYABLE_TTL);
     } catch {}
     return song;
   } catch {
@@ -34,10 +35,9 @@ async function loadPlayable(id: string): Promise<Song | null> {
   }
 }
 
-/** Song has no embedding yet: send it to the worker so it works next time. */
 async function queueForEmbedding(songId: string) {
   try {
-    const first = await redis.set(`song:queued:${songId}`, 1, { nx: true, ex: 600 });
+    const first = await redis.set(`song:queued:${songId}`, 1,  "EX", PLAYABLE_TTL, "NX" );
     if (!first) return;
     const full = await loadPlayable(songId);
     if (full) await storeSongs([full]);
@@ -51,7 +51,7 @@ export async function POST(
   { params }: { params: Promise<{ songId: string }> }
 ) {
   try {
-    const user = await getUser(req); // works for web cookie AND mobile Bearer token
+    const user = await getUser(req);
     if (!user) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
