@@ -12,7 +12,7 @@ import React, {
 import { Song } from "../../app/types/songs";
 import { addRecentSong } from "../../app/lib/recentSongs";
 import { fetchRecommendations } from "../../app/lib/recommendationsClient";
-
+import { prefetchLyrics } from "../../app/lib/lyricsClient";
 export type ScreenMode = "closed" | "mini" | "full";
 export type RepeatMode = "off" | "all" | "one";
 export type QueueMode = "recommend" | "list";
@@ -344,7 +344,7 @@ export function PlayerProvider({
       setIsPlaying(true);
 
       addRecentSong(song);
-
+          prefetchLyrics(song);
       if (!userInitiated && modeRef.current === "recommend") {
         const online =
           typeof navigator === "undefined" || navigator.onLine;
