@@ -42,10 +42,10 @@ const cleanTitle = (t: string) =>
 function shape(songId: string, raw: any): LyricsPayload {
   const src = raw?.primary ?? raw;
   const plain = typeof src?.plain === "string" ? src.plain : "";
-  const timed: TimedLine[] = Array.isArray(src?.timed)
-    ? src.timed
-        .filter((l: any) => typeof l?.text === "string")
-        .map((l: any, i: number) => ({
+ 
+const timed: TimedLine[] = (Array.isArray(src?.timed) ? src.timed : [])
+  .filter((l: any) => typeof l?.text === "string")
+  .map((l: any, i: number) => ({
           id: Number.isFinite(l.id) ? l.id : i,
           text: l.text,
           start: Number(l.start) || 0,
@@ -54,7 +54,8 @@ function shape(songId: string, raw: any): LyricsPayload {
           isInstrumental: !!l.isInstrumental,
           ...(l.songPart ? { songPart: String(l.songPart) } : {}),
         }))
-    : [];
+  .sort((a: TimedLine, b: TimedLine) => a.start - b.start);
+
 
   if (!plain && timed.length === 0) {
     return { found: false, songId, plain: "", timed: [] };
@@ -113,9 +114,15 @@ export async function GET(request: NextRequest) {
   }
 
    const key = cacheKey(songId);
-  const redis = getRedis();
+let redis: ReturnType<typeof getRedis> | null = null;
+try {
+  redis = getRedis();
+} catch (e) {
+  console.error("Redis unavailable, skipping lyrics cache:", e);
+}
 
-  try {
+try {
+  if (redis) {
     try {
       const raw = await redis.get(key);
       if (raw) {
@@ -127,24 +134,27 @@ export async function GET(request: NextRequest) {
     } catch (e) {
       console.error("Redis lyrics read failed:", e);
     }
+  }
 
-    let pending = inflight.get(key);
-    if (!pending) {
-      pending = fetchUpstream(songId, title, artist, videoId).finally(() => inflight.delete(key));
-      inflight.set(key, pending);
-    }
-    const data = await pending;
+  let pending = inflight.get(key);
+  if (!pending) {
+    pending = fetchUpstream(songId, title, artist, videoId).finally(() => inflight.delete(key));
+    inflight.set(key, pending);
+  }
+  const data = await pending;
 
+  if (redis) {
     await redis
       .set(key, JSON.stringify(data), "EX", data.found ? LYRICS_TTL_SECONDS : MISS_TTL_SECONDS)
       .catch((e) => console.error("Redis lyrics write failed:", e));
-
-    return NextResponse.json(
-      { success: true, source: "upstream", data },
-      { headers: { "X-Cache": "MISS" } }
-    );
-  } catch (err: any) {
-    console.error("[/api/lyrics]", err?.message || err);
-    return NextResponse.json({ success: false, error: "Lyrics unavailable" }, { status: 502 });
   }
+
+  return NextResponse.json(
+    { success: true, source: "upstream", data },
+    { headers: { "X-Cache": "MISS" } }
+  );
+} catch (err: any) {
+  console.error("[/api/lyrics]", err?.message || err);
+  return NextResponse.json({ success: false, error: "Lyrics unavailable" }, { status: 502 });
+}
 }

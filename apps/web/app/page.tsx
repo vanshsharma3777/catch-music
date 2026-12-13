@@ -30,6 +30,7 @@ import { Singer } from "./lib/singersDB";
 import { getAllSongs, getCachedSongIds, toggleCacheSong } from "./lib/cacheDb";
 import { getRecentSongs } from "./lib/recentSongs";
 import { checkStorageQuota } from "./lib/estimateStorage";
+import { getLyrics, peekLyrics } from "./lib/lyricsClient";
 import { CoverImage, getImageUrl } from "../components/CoverImage";
 import HomeSearch from "../components/search/HomeSearch";
 import { getSingerSongsPage } from "./lib/singerSongClient";
@@ -41,12 +42,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 const HOME_COUNT = 18;
-const MAX_RANDOM_PAGE = 5; 
-
+const MAX_RANDOM_PAGE = 5;
 
 const SUGGESTIONS_CACHE_KEY = "catchmusic_suggestions_v1";
 type SuggestionsCache = {
-  signature: string; 
+  signature: string;
   songs: Song[];
 };
 
@@ -63,14 +63,13 @@ const readSuggestionsCache = (singers: Singer[]): Song[] | null => {
 
     const cache = JSON.parse(raw) as SuggestionsCache;
     if (!cache || !Array.isArray(cache.songs) || cache.songs.length === 0) return null;
-    if (cache.signature !== singersSignature(singers)) return null; 
+    if (cache.signature !== singersSignature(singers)) return null;
 
     return cache.songs;
   } catch {
     return null;
   }
 };
-
 
 const writeSuggestionsCache = (singers: Singer[], songs: Song[]) => {
   try {
@@ -80,7 +79,7 @@ const writeSuggestionsCache = (singers: Singer[], songs: Song[]) => {
     };
     sessionStorage.setItem(SUGGESTIONS_CACHE_KEY, JSON.stringify(cache));
   } catch {
-    
+    // Storage unavailable
   }
 };
 
@@ -91,6 +90,14 @@ const shuffle = <T,>(arr: T[]): T[] => {
     [a[i], a[j]] = [a[j]!, a[i]!];
   }
   return a;
+};
+
+const prefetchLyricsForSong = (song: Song | null | undefined) => {
+  if (!song?.id) return;
+  if (peekLyrics(song.id)) return;
+  getLyrics(song).catch(() => {
+    // Ignore background prefetch errors
+  });
 };
 
 function SectionHeader({
@@ -125,6 +132,7 @@ function SectionHeader({
     </div>
   );
 }
+
 function MobileMenu({
   offlineCount,
   onNavigate,
@@ -152,7 +160,6 @@ function MobileMenu({
     };
   }, [open]);
 
-  // Collapse the contact list whenever the menu closes
   useEffect(() => {
     if (!open) setContactOpen(false);
   }, [open]);
@@ -325,11 +332,13 @@ export default function HomePage() {
     return list;
   }, [recentTracks, suggestedTracks, cachedTracks]);
 
+  /* Refresh recent tracks and prefetch lyrics whenever the active song changes */
   useEffect(() => {
-    if (player.currentSong) {
-      setRecentTracks(getRecentSongs());
-    }
-  }, [player.currentSong]);
+    if (!player.currentSong) return;
+
+    setRecentTracks(getRecentSongs());
+    prefetchLyricsForSong(player.currentSong);
+  }, [player.currentSong?.id]);
 
   useEffect(() => {
     if (authStatus === "unauthenticated") {
@@ -365,7 +374,7 @@ export default function HomePage() {
                       console.error("Message:", err.message);
                     });
                 }
-              } catch (e) {}
+              } catch {}
             }
           }
 
@@ -375,7 +384,6 @@ export default function HomePage() {
           }
 
           setFavoriteSingers(singers);
-          // Use the saved suggestions if they are still valid, otherwise fetch new ones
           const cachedSuggestions = readSuggestionsCache(singers);
           if (cachedSuggestions) {
             setSuggestedTracks(cachedSuggestions);
@@ -433,7 +441,6 @@ export default function HomePage() {
         })
       );
 
-      // Mix songs from all singers evenly, in random singer order
       const mixed: Song[] = [];
       const seen = new Set<string>();
       for (let i = 0; i < HOME_COUNT * 2 && mixed.length < HOME_COUNT; i++) {
@@ -448,7 +455,6 @@ export default function HomePage() {
 
       const finalSongs = shuffle(mixed).slice(0, HOME_COUNT);
 
-      // If every request failed, keep what is on screen and in the saved cache
       if (finalSongs.length > 0) {
         setSuggestedTracks(finalSongs);
         writeSuggestionsCache(singers, finalSongs);
@@ -459,7 +465,8 @@ export default function HomePage() {
   };
 
   const handlePlaySong = (song: Song) => {
-  player.playSong(song, suggestedTracks.length ? suggestedTracks : allPlayableSongs);
+    prefetchLyricsForSong(song);
+    player.playSong(song, suggestedTracks.length ? suggestedTracks : allPlayableSongs);
   };
 
   const handleToggleCache = async (e: React.MouseEvent, song: Song) => {
@@ -572,14 +579,13 @@ export default function HomePage() {
       <AmbientBackground />
 
       <main className="relative z-[10] mx-auto w-full max-w-7xl space-y-14">
-
         <header className="relative z-[100] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--accent)] p-[1px] shadow-[0_8px_30px_-8px_var(--accent)]">
               <img
                 src="/cm circular.png"
                 alt="CatchMusic Logo"
-                className="h-full w-full object-cover rounded-[15px]"
+                className="h-full w-full rounded-[15px] object-cover"
               />
             </div>
             <span className="text-3xl font-extrabold tracking-tight">CatchMusic</span>
@@ -591,10 +597,9 @@ export default function HomePage() {
 
             <Link
               href="/profile"
-              className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-xs  backdrop-blur-xl transition hover:bg-white/[0.12] hover:text-white"
+              className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-xs backdrop-blur-xl transition hover:bg-white/[0.12] hover:text-white"
             >
               <UserRound size={14} className="text-accent" />
-
               <span>
                 <strong className="font-bold">Profile</strong>
               </span>
@@ -759,7 +764,7 @@ export default function HomePage() {
                 <div className="space-y-2 rounded-3xl bg-white/[0.04] p-10 text-center backdrop-blur-xl">
                   <Music2 size={32} className="mx-auto text-accent/80" />
                   <h3 className="text-sm font-bold text-pri">Nothing played yet</h3>
-                  <p className="mx-auto max-w-sm text-xs text-sec"> 
+                  <p className="mx-auto max-w-sm text-xs text-sec">
                     Play any song below and it will show up here for quick access.
                   </p>
                 </div>

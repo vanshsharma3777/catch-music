@@ -20,7 +20,7 @@ export function getLyrics(song: Song): Promise<LyricsPayload | null> {
     title: getSongTitle(song),
     artist: getArtistDisplayName(song),
   });
-
+  console.log("inside lyricsClient.ts ")
   const p = fetch(`/api/lyrics?${qs}`)
     .then((r) => r.json())
     .then((j) => {
@@ -38,7 +38,6 @@ export function getLyrics(song: Song): Promise<LyricsPayload | null> {
   return p;
 }
 
-/** Fire-and-forget: call when a song starts playing. */
 export const prefetchLyrics = (song: Song) => {
   if (typeof window !== "undefined" && song?.id) void getLyrics(song);
 };
