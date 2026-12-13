@@ -21,7 +21,7 @@ services:
       dockerfile: Dockerfile.web
       args:
         JIO_SAVAAN_WORKER: ${JIO_SAVAAN_WORKER}
-        DEPLOYMENT_ID: ${DEPLOYMENT_ID}
+        DEPLOYMENT_ID: ${DEPLOYMENT_ID:-production}
         LIRIQO_BASE_URL: ${LIRIQO_BASE_URL}
         LIRIQO_LYRICS_PATH: ${LIRIQO_LYRICS_PATH:-/lyrics}
         REDIS_URL: ${REDIS_URL}
@@ -30,6 +30,9 @@ services:
       NODE_ENV: production
       PORT: 3000
       HOSTNAME: 0.0.0.0
+      DEPLOYMENT_ID: ${DEPLOYMENT_ID:-production}
+      LIRIQO_BASE_URL: ${LIRIQO_BASE_URL}
+      LIRIQO_LYRICS_PATH: ${LIRIQO_LYRICS_PATH:-/lyrics}
     env_file:
       - .env
     networks:
