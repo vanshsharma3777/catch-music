@@ -14,6 +14,7 @@ import {
   VolumeIcon,
   MuteIcon,
 } from "./Icons";
+import { LyricsPanel } from "./LyricsPanel";
 
 function VerticalSlider({
   value,
@@ -124,6 +125,7 @@ export function FullScreenPlayer() {
   } = usePlayer();
 
   const [volOpen, setVolOpen] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false);
   const volWrapRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -251,6 +253,13 @@ export function FullScreenPlayer() {
           <ChevronDownIcon className="h-6 w-6" />
         </button>
         <p className="text-sm font-medium text-white/60">Now playing</p>
+        <button
+  onClick={() => setShowLyrics((v) => !v)}
+  aria-pressed={showLyrics}
+  className={`${ghost} text-sm font-bold ${showLyrics ? "text-white" : "text-white/50"}`}
+>
+  Lyrics
+</button>
         <button onClick={closePlayer} aria-label="Close player" className={ghost}>
           <CloseIcon className="h-5 w-5" />
         </button>
@@ -260,6 +269,9 @@ export function FullScreenPlayer() {
       <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col items-center justify-between overflow-y-auto px-6 pb-2 pt-2 sm:px-8">
         {/* Artwork — big */}
         <div className="flex w-full flex-1 items-center justify-center py-3">
+           {showLyrics ? (
+    <LyricsPanel />
+  ) : (
           <div
             style={{ width: "min(88vw, max(150px, calc(100dvh - 480px)), 480px)" }}
             className={`relative aspect-square shrink-0 transition-transform duration-700 ease-out ${
@@ -279,6 +291,7 @@ export function FullScreenPlayer() {
               className="relative h-full w-full rounded-[2rem] object-cover shadow-[0_30px_70px_-15px_rgba(0,0,0,0.85)] ring-1 ring-white/15"
             />
           </div>
+        )}
         </div>
 
         {/* Title + artist */}

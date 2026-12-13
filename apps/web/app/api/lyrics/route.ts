@@ -6,20 +6,18 @@ import { getRedis } from "../../lib/config/redis";
 
 export const dynamic = "force-dynamic";
 
-// Same TTL as the cached songs (/api/[type]/route.ts -> SONGS_TTL_SECONDS)
 const LYRICS_TTL_SECONDS = 60 * 60 * 24 * 7;
-const MISS_TTL_SECONDS = 60 * 10; // "no lyrics found" is remembered briefly
+const MISS_TTL_SECONDS = 60 * 10; 
 const UPSTREAM_TIMEOUT_MS = 8_000;
 
-// Set these in apps/web/.env  (see note below)
 const BASE = process.env.LIRIQO_BASE_URL;
 const PATH = process.env.LIRIQO_LYRICS_PATH ?? "/lyrics";
 
 export type TimedLine = {
   id: number;
   text: string;
-  start: number; // ms
-  end: number; // ms
+  start: number; 
+  end: number; 
   isBackground: boolean;
   isInstrumental: boolean;
   songPart?: string;
@@ -29,7 +27,7 @@ export type LyricsPayload = {
   found: boolean;
   songId: string;
   provider?: string;
-  syncLevel?: string; // "line" | "word" ...
+  syncLevel?: string; 
   plain: string;
   timed: TimedLine[];
 };
@@ -37,7 +35,6 @@ export type LyricsPayload = {
 const cacheKey = (id: string) => `lyrics:v1:${id}`;
 const inflight = new Map<string, Promise<LyricsPayload>>();
 
-// "Gal Ban Gayi (From "Gal Ban Gayi")" -> "Gal Ban Gayi"
 const cleanTitle = (t: string) =>
   decodeHtml(t).replace(/\s*[\(\[]\s*from\s+["'].*?["']\s*[\)\]]/i, "").trim();
 
@@ -86,16 +83,14 @@ async function fetchUpstream(
       artist,
       mode: "quality",
     },
-    validateStatus: (s) => s < 500, // 404 = just "no lyrics"
+    validateStatus: (s) => s < 500, 
   });
   if (res.status >= 400) return { found: false, songId, plain: "", timed: [] };
   return shape(songId, res.data);
 }
 
-/**
- * GET /api/lyrics?id=<songId>&title=<name>&artist=<artists>[&videoId=<ytId>]
- */
 export async function GET(request: NextRequest) {
+    console.log("hit /lyrics")
   const session = await getUser(request);
   if (!session?.user?.email) {
     return NextResponse.json({ success: false, error: "Unauthorized!" }, { status: 401 });

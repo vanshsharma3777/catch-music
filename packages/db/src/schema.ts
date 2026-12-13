@@ -14,7 +14,7 @@ import {
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import type { AdapterAccount } from "next-auth/adapters";
-import { check } from "drizzle-orm/sqlite-core";
+import { check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import type { TimedLyric } from "./type";
 
