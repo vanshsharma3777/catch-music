@@ -6,6 +6,7 @@ import {
   primaryKey,
   uuid,
   integer,
+  doublePrecision,
   jsonb,
   index,
   uniqueIndex,
@@ -137,6 +138,56 @@ export const song = pgTable("song", {
   albumId: text("album_id").references(() => album.albumId),
   singerId: text("singer_id").references(() => singer.singerId),
 });
+
+export type TimedLyric = {
+  id: number;
+  text: string;
+  start: number;
+  end: number;
+  songPart: string | null;
+  key: string | null;
+  isCue: boolean;
+  isInstrumental: boolean;
+  isBackground: boolean;
+};
+
+export const songLyrics = pgTable(
+  "song_lyrics",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+
+    // One LiriQo lyrics result is cached for each CatchMusic song.
+    songId: text("song_id")
+      .notNull()
+      .references(() => song.songId, { onDelete: "cascade" })
+      .unique(),
+
+    provider: text("provider").notNull(),
+    syncLevel: text("sync_level").notNull(),
+    title: text("title"),
+    artist: text("artist"),
+    album: text("album"),
+    duration: integer("duration"),
+    isrc: text("isrc"),
+
+    plain: text("plain"),
+    timed: jsonb("timed").$type<TimedLyric[]>(),
+
+    matchScore: doublePrecision("match_score"),
+    resultCount: integer("result_count"),
+    responseTimeMs: integer("response_time_ms"),
+    tier: text("tier"),
+    mode: text("mode"),
+    isPartial: boolean("is_partial").notNull().default(false),
+
+    fetchedAt: timestamp("fetched_at", { mode: "date" }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_song_lyrics_provider").on(table.provider),
+  ]
+);
 
 export const singer = pgTable("singer", {
   id: uuid("id").defaultRandom().primaryKey(),
