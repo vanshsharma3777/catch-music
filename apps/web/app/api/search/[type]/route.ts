@@ -11,7 +11,7 @@ import { getRedis } from "../../../lib/config/redis";
 import { getUser } from "../../../lib/getUser";
 
 const MAX_LIMIT = 50;
-const LIMIT=60 * 60 * 24 * 7
+const LIMIT = 60 * 60 * 24 * 7
 const songsCacheKey = (normalizedQuery: string, page: number) =>
   page <= 1 ? `songs:${normalizedQuery}` : `songs:${normalizedQuery}:p${page}`;
 
@@ -94,26 +94,28 @@ export async function POST(
 
     const normalizedQuery = query.trim().toLowerCase();
     const cacheKey = songsCacheKey(normalizedQuery, page);
-const redis = type === "songs" ? getRedis() : null;
+    const redis = type === "songs" ? getRedis() : null;
 
     if (redis) {
       const cachedSongs = await redis.get(cacheKey);
 
       if (cachedSongs) {
-  console.log("Redis HIT:", cacheKey);
+        const parsedSongs = JSON.parse(cachedSongs);
 
-  const parsedSongs = JSON.parse(cachedSongs);
+        console.log("========== REDIS DEBUG ==========");
+        console.log("KEY:", cacheKey);
+        console.log("RAW TYPE:", typeof cachedSongs);
+        console.log("PARSED TYPE:", typeof parsedSongs);
+        console.log("IS ARRAY:", Array.isArray(parsedSongs));
+        console.log("FIRST ITEM:", Array.isArray(parsedSongs) ? parsedSongs[0] : null);
+        console.log("=================================");
 
-  console.log("Redis raw type:", typeof cachedSongs);
-  console.log("Parsed type:", typeof parsedSongs);
-  console.log("Is array:", Array.isArray(parsedSongs));
-
-  return NextResponse.json({
-    success: true,
-    data: parsedSongs,
-    source: "redis",
-  });
-}
+        return NextResponse.json({
+          success: true,
+          data: parsedSongs,
+          source: "redis",
+        });
+      }
 
       console.log("Redis MISS:", cacheKey);
     }
@@ -138,8 +140,8 @@ const redis = type === "songs" ? getRedis() : null;
 
       const filteredSongs = await deduplicateSongs(finalSongs);
 
-      if (filteredSongs.length > 0 && redis!= null ) {
-        await redis.set(cacheKey, JSON.stringify(filteredSongs), "EX",LIMIT );
+      if (filteredSongs.length > 0 && redis != null) {
+        await redis.set(cacheKey, JSON.stringify(filteredSongs), "EX", LIMIT);
         console.log("Redis SET:", cacheKey);
       }
 
