@@ -104,7 +104,7 @@ const redis = type === "songs" ? getRedis() : null;
 	 const parsedSongs = JSON.parse(cachedSongs);	
         return NextResponse.json({
           success: true,
-          data: cachedSongs,
+          data: parsedSongs,
           source: "redis",
         });
       }
@@ -139,6 +139,7 @@ const redis = type === "songs" ? getRedis() : null;
       }
 
       storeSongs(filteredSongs);
+
       return NextResponse.json({
         success: true,
         data: filteredSongs,
