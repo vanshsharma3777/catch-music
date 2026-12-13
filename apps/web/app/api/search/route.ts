@@ -1,10 +1,8 @@
-import { useSession } from "next-auth/react";
-import { authOptions } from "../../lib/config/authOptions";
+
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 import { db, singer, song, users, } from "@repo/db";
 import { eq } from "drizzle-orm";
-import { imageConfigDefault } from "next/dist/shared/lib/image-config";
 import { getUser } from "../../lib/getUser";
 
 export async function POST(request: NextRequest) {

@@ -100,14 +100,20 @@ const redis = type === "songs" ? getRedis() : null;
       const cachedSongs = await redis.get(cacheKey);
 
       if (cachedSongs) {
-        console.log("Redis HIT:", cacheKey);
-	 const parsedSongs = JSON.parse(cachedSongs);	
-        return NextResponse.json({
-          success: true,
-          data: parsedSongs,
-          source: "redis",
-        });
-      }
+  console.log("Redis HIT:", cacheKey);
+
+  const parsedSongs = JSON.parse(cachedSongs);
+
+  console.log("Redis raw type:", typeof cachedSongs);
+  console.log("Parsed type:", typeof parsedSongs);
+  console.log("Is array:", Array.isArray(parsedSongs));
+
+  return NextResponse.json({
+    success: true,
+    data: parsedSongs,
+    source: "redis",
+  });
+}
 
       console.log("Redis MISS:", cacheKey);
     }
@@ -132,7 +138,6 @@ const redis = type === "songs" ? getRedis() : null;
 
       const filteredSongs = await deduplicateSongs(finalSongs);
 
-      // Don't cache an empty page: it may be a temporary upstream hiccup.
       if (filteredSongs.length > 0 && redis!= null ) {
         await redis.set(cacheKey, JSON.stringify(filteredSongs), "EX",LIMIT );
         console.log("Redis SET:", cacheKey);
