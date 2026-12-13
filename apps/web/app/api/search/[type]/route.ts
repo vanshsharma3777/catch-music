@@ -7,7 +7,7 @@ import { storeSongs } from "../../../lib/storeSongs";
 import { storeAlbums } from "../../../lib/storeAlbums";
 import { Song } from "../../../types/songs";
 import { deduplicateSongs } from "../../../lib/deduplicateSongs";
-import { redis } from "../../../lib/config/redis";
+import { getRedis } from "../../../lib/config/redis";
 import { getUser } from "../../../lib/getUser";
 
 const MAX_LIMIT = 50;
@@ -94,13 +94,14 @@ export async function POST(
 
     const normalizedQuery = query.trim().toLowerCase();
     const cacheKey = songsCacheKey(normalizedQuery, page);
+const redis = type === "songs" ? getRedis() : null;
 
-    if (type === "songs") {
+    if (redis) {
       const cachedSongs = await redis.get(cacheKey);
 
       if (cachedSongs) {
         console.log("Redis HIT:", cacheKey);
-
+	 const parsedSongs = JSON.parse(cachedSongs);	
         return NextResponse.json({
           success: true,
           data: cachedSongs,
@@ -132,7 +133,7 @@ export async function POST(
       const filteredSongs = await deduplicateSongs(finalSongs);
 
       // Don't cache an empty page: it may be a temporary upstream hiccup.
-      if (filteredSongs.length > 0) {
+      if (filteredSongs.length > 0 && redis!= null ) {
         await redis.set(cacheKey, JSON.stringify(filteredSongs), "EX",LIMIT );
         console.log("Redis SET:", cacheKey);
       }

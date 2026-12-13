@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server"
 import { db, downloadUrl, song } from "@repo/db";
 import { eq } from "drizzle-orm";
-import { redis } from "../../../lib/config/redis";
+import { getRedis } from "../../../lib/config/redis"
 import { getUser } from "../../../lib/getUser";
 
 export async function GET( request: Request,{ params }: { params: Promise<{ singersId: string }> }) {
     const {singersId}  = await params
   const session = await getUser(request);
-
+	const redis = getRedis();
     if (!session) {
         return NextResponse.json({
             success: false,

@@ -2,16 +2,17 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
+import { getRedis } from "../../../lib/config/redis";
 import { getRecommendations } from "@repo/recommendation";
 import { getUser } from "../../../lib/getUser";
-import { redis } from "../../../lib/config/redis";
 import { storeSongs } from "../../../lib/storeSongs";
 import type { Song } from "../../../types/songs";
 
 const PLAYABLE_TTL = 60 * 60 * 6; // 6h
 
 async function loadPlayable(id: string): Promise<Song | null> {
-  const key = `song:playable:${id}`;
+const redis = getRedis();  
+const key = `song:playable:${id}`;
   try {
     const hit = await redis.get(key)
     if (hit) return  JSON.parse(hit) as Song;
@@ -37,6 +38,7 @@ async function loadPlayable(id: string): Promise<Song | null> {
 
 async function queueForEmbedding(songId: string) {
   try {
+const redis = getRedis();
     const first = await redis.set(`song:queued:${songId}`, 1,  "EX", PLAYABLE_TTL, "NX" );
     if (!first) return;
     const full = await loadPlayable(songId);

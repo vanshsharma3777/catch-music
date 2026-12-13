@@ -7,6 +7,7 @@ const __dirname = path.dirname(__filename);
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+deploymentId:process.env.DEPLOYMENT_ID,
   outputFileTracingRoot: path.join(__dirname, "../../"),
 
   async headers() {

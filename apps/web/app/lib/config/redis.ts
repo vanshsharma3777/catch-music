@@ -1,14 +1,21 @@
-import IORedis from "ioredis"
+import IORedis from "ioredis";
 
-const redisUrl =
-  process.env.NODE_ENV === "production"
-    ? process.env.REDIS_URL
-    : process.env.REDIS_URL_DEP;
+let redis: IORedis | null = null;
 
-if (!redisUrl) {
-  throw new Error("Redis URL is missing in environment variables");
+export function getRedis(): IORedis {
+  if (redis) return redis;
+
+  const redisUrl = process.env.REDIS_URL;
+
+  if (!redisUrl) {
+    throw new Error("REDIS_URL is not defined");
+  }
+
+  redis = new IORedis(redisUrl, {
+    maxRetriesPerRequest: null,
+  });
+
+  return redis;
 }
 
-export const redis = new IORedis(redisUrl, {
-  maxRetriesPerRequest: null
-})
+export { redis };

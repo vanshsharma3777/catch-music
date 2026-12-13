@@ -19,6 +19,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
+      args:
+        JIO_SAVAAN_WORKER: ${JIO_SAVAAN_WORKER}
+        DEPLOYMENT_ID: ${DEPLOYMENT_ID}
+        REDIS_URL: ${REDIS_URL}
     restart: unless-stopped
     environment:
       NODE_ENV: production

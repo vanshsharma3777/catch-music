@@ -1,6 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { redis } from "../../../lib/config/redis";
+import { getRedis } from "../../../lib/config/redis";
 import { db, users } from "@repo/db";
 import { eq } from "drizzle-orm";
 import { getUser } from "../../../lib/getUser";
@@ -24,9 +24,10 @@ type PrefsPayload = {
 
 async function readCache<T>(key: string): Promise<T | null> {
   try {
+    const redis = getRedis();
     const res = await redis.get(key);
     if (!res) return null;
-     return JSON.parse(res)
+    return JSON.parse(res);
   } catch (err) {
     console.error("Redis read failed:", err);
     return null;
@@ -35,8 +36,9 @@ async function readCache<T>(key: string): Promise<T | null> {
 
 async function writeCache(key: string, payload: PrefsPayload) {
   try {
-    await redis.set(key, JSON.stringify(payload), "EX", USER_PREFS_TTL_SECONDS );
-    console.log("Written on redis (preferences)")
+    const redis = getRedis();
+    await redis.set(key, JSON.stringify(payload), "EX", USER_PREFS_TTL_SECONDS);
+    console.log("Written on redis (preferences)");
   } catch (err) {
     console.error("Redis write failed:", err);
   }
@@ -44,6 +46,7 @@ async function writeCache(key: string, payload: PrefsPayload) {
 
 async function invalidateCache(key: string) {
   try {
+    const redis = getRedis();
     await redis.del(key);
   } catch (err) {
     console.error("Redis delete failed:", err);
