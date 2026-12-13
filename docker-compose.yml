@@ -22,6 +22,8 @@ services:
       args:
         JIO_SAVAAN_WORKER: ${JIO_SAVAAN_WORKER}
         DEPLOYMENT_ID: ${DEPLOYMENT_ID}
+        LIRIQO_BASE_URL: ${LIRIQO_BASE_URL}
+        LIRIQO_LYRICS_PATH: ${LIRIQO_LYRICS_PATH:-/lyrics}
         REDIS_URL: ${REDIS_URL}
     restart: unless-stopped
     environment:
