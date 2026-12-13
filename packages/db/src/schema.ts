@@ -16,6 +16,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import type { AdapterAccount } from "next-auth/adapters";
 import { check } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import type { TimedLyric } from "./type";
 
 const connectionString = process.env.DATABASE_URL!;
 const pool = postgres(connectionString, { max: 1 });
@@ -307,4 +308,29 @@ export const songEmbeddings = pgTable("song_embeddings", {
   model: text("model").notNull(),
 
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const songLyrics = pgTable("song_lyrics", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  songId: text("song_id")
+    .notNull()
+    .references(() => song.songId, {
+      onDelete: "cascade",
+    })
+    .unique(),
+
+  provider: text("provider").notNull(),
+
+  syncLevel: text("sync_level").notNull(),
+
+  plain: text("plain"),
+
+  timed: jsonb("timed").$type<TimedLyric[]>(),
+
+  isPartial: boolean("is_partial").default(false).notNull(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
