@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/",
+      "destination": "https://catchmusic.me/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "destination": "https://catchmusic.me/:path*",
       "permanent": true

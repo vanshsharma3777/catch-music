@@ -4,7 +4,7 @@
     {
       "source": "/:path*",
       "destination": "https://catchmusic.me/:path*",
-      "permanent": true
+      "permanent": false
     }
   ]
 }
