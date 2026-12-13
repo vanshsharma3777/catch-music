@@ -10,7 +10,7 @@ const LYRICS_TTL_SECONDS = 60 * 60 * 24 * 7;
 const MISS_TTL_SECONDS = 60 * 10; 
 const UPSTREAM_TIMEOUT_MS = 8_000;
 
-const BASE = process.env.LIRIQO_BASE_URL;
+const BASE = process.env.LIRIQO_BASE_URL ?? "";
 const PATH = process.env.LIRIQO_LYRICS_PATH ?? "/lyrics";
 
 export type TimedLine = {
@@ -136,13 +136,20 @@ try {
     }
   }
 
+  console.log("LiriQo configuration:", {
+  baseUrl: process.env.LIRIQO_BASE_URL,
+  lyricsPath: process.env.LIRIQO_LYRICS_PATH,
+  deployment: process.env.DEPLOYMENT_ID,
+});
   let pending = inflight.get(key);
   if (!pending) {
     pending = fetchUpstream(songId, title, artist, videoId).finally(() => inflight.delete(key));
     inflight.set(key, pending);
   }
   const data = await pending;
-
+  console.log("Lyrics result:", {
+  found: data.found,
+});
   if (redis) {
     await redis
       .set(key, JSON.stringify(data), "EX", data.found ? LYRICS_TTL_SECONDS : MISS_TTL_SECONDS)
