@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "./Providers";
 import { Analytics } from "@vercel/analytics/next";
+import Script from "next/script";
+
 
 const SITE_URL = "https://catchmusic.me";
 const SITE_NAME = "CatchMusic";
@@ -81,6 +83,13 @@ export const viewport: Viewport = {
   themeColor: "#030303",
   colorScheme: "dark",
 };
+
+
+<Script
+  src="https://umami-indol-alpha.vercel.app/script.js"
+  data-website-id="de37cd4a-b7ac-4c9b-aadf-08bfb0e61e97"
+  strategy="afterInteractive"
+/>
 
 // Structured data so Google understands what CatchMusic is
 const jsonLd = {
