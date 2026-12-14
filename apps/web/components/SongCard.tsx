@@ -5,6 +5,8 @@ import { Play, Pause, BookmarkCheck, BookmarkPlus, RefreshCw } from "lucide-reac
 import SongMenu from "./SongMenu";
 import { CoverImage, getImageUrl } from "./CoverImage";
 import type { Song } from "../app/types/songs";
+import { useEffect, useRef } from "react";
+import {toast} from 'sonner'
 
 function Equalizer() {
   return (
@@ -45,6 +47,41 @@ export default function SongCard({
   const title = song.name || (song as any).title || "Untitled";
   const artist = song.artistName || (song as any).primaryArtists || fallbackArtist;
   const cover = getImageUrl(song);
+  // disableCache is assumed to mean "another download is running".
+const blockedByOther = disableCache && !isCaching;
+const toastId = `download-${song.id}`;
+const wasCaching = useRef(false);
+
+// Loading toast while this song downloads, then a result toast when it ends.
+useEffect(() => {
+  if (isCaching) {
+    wasCaching.current = true;
+    toast.loading(`Downloading "${title}"…`, { id: toastId });
+  } else if (wasCaching.current) {
+    wasCaching.current = false;
+    if (isCached) {
+      toast.success(`"${title}" is saved offline`, { id: toastId });
+    } else {
+      toast.error(`Couldn't download "${title}". Try again.`, { id: toastId });
+    }
+  }
+}, [isCaching, isCached, title, toastId]);
+
+const handleCacheClick = (e: React.MouseEvent) => {
+  e.stopPropagation(); 
+
+  if (isCaching) {
+    toast.info(`"${title}" is already downloading.`, { id: "download-busy" });
+    return;
+  }
+  if (blockedByOther) {
+    toast.warning("Another song is still downloading. Please wait until it finishes.", {
+      id: "download-busy", 
+    });
+    return;
+  }
+  onToggleCache(e);
+};
 
   return (
     <div
@@ -86,15 +123,17 @@ export default function SongCard({
           )}
 
           <button
-            onClick={onToggleCache}
-            disabled={disableCache}
+            onClick={handleCacheClick}            
+            aria-disabled={disableCache}               
             aria-label={isCached ? "Remove from offline" : "Save offline"}
             title={isCaching ? "Downloading..." : isCached ? "Saved offline" : "Save offline"}
             className={`absolute right-2 top-2 z-20 rounded-full p-1.5 backdrop-blur-md transition-all ${
+              disableCache && !isCaching ? "opacity-60" : ""
+            } ${
               isCached
                 ? "bg-accent text-bg"
                 : "bg-black/45 text-white opacity-0 hover:bg-black/70 group-hover:opacity-100 focus-visible:opacity-100"
-            }`}
+  }`}
           >
             {isCaching ? (
               <RefreshCw size={13} className="animate-spin" />
@@ -109,8 +148,8 @@ export default function SongCard({
             song={song}
             className="absolute left-2 top-2 z-20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
             isCached={isCached}
-            onToggleCache={onToggleCache}
-            cacheDisabled={disableCache}
+            onToggleCache={handleCacheClick}
+            cacheDisabled={false}
           />
 
           <span className="absolute bottom-2 right-2 grid h-11 w-11 translate-y-3 place-items-center rounded-full bg-accent text-bg opacity-0 shadow-xl shadow-black/40 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">

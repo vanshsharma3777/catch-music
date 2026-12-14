@@ -2,9 +2,7 @@ import localFont from "next/font/local";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "./Providers";
-import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
-
 
 const SITE_URL = "https://catchmusic.me";
 const SITE_NAME = "CatchMusic";
@@ -137,11 +135,11 @@ export default function RootLayout({
           }}
         />
         <Providers>{children}</Providers>
-          <Script
+          {/* <Script
             src="https://umami-indol-alpha.vercel.app/script.js"
             data-website-id="de37cd4a-b7ac-4c9b-aadf-08bfb0e61e97"
             strategy="afterInteractive"
-          />
+          />  */}
       </body>
     </html>
   );
