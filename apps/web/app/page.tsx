@@ -465,7 +465,6 @@ export default function HomePage() {
   };
 
   const handlePlaySong = (song: Song) => {
-    prefetchLyricsForSong(song);
     player.playSong(song, suggestedTracks.length ? suggestedTracks : allPlayableSongs);
   };
 

@@ -15,7 +15,7 @@ import { fetchRecommendations } from "../../app/lib/recommendationsClient";
 import { prefetchLyrics } from "../../app/lib/lyricsClient";
 export type ScreenMode = "closed" | "mini" | "full";
 export type RepeatMode = "off" | "all" | "one";
-export type QueueMode = "recommend" | "list";
+export type QueueMode = "recommend" | "list" | "playlist";
 
 export interface PlayOptions {
   mode?: QueueMode;
@@ -213,7 +213,7 @@ export function PlayerProvider({
   });
 
   const goNextRef = useRef<(auto: boolean) => Promise<void>>(
-    async () => {}
+    async () => { }
   );
 
   useEffect(() => {
@@ -344,26 +344,18 @@ export function PlayerProvider({
       setIsPlaying(true);
 
       addRecentSong(song);
-          prefetchLyrics(song);
-      if (!userInitiated && modeRef.current === "recommend") {
-        const online =
-          typeof navigator === "undefined" || navigator.onLine;
+      prefetchLyrics(song);
+      if (!userInitiated && modeRef.current !== "list") {
+  const online = typeof navigator === "undefined" || navigator.onLine;
+  const idx = queueRef.current.findIndex((s) => idOf(s) === idOf(song));
+  const upcomingCount = idx >= 0 ? queueRef.current.length - idx - 1 : 0;
+  const threshold = modeRef.current === "playlist" ? 0 : PREFETCH_THRESHOLD;
 
-        const idx = queueRef.current.findIndex(
-          (s) => idOf(s) === idOf(song)
-        );
-
-        const upcomingCount =
-          idx >= 0 ? queueRef.current.length - idx - 1 : 0;
-
-        console.log("Upcoming songs remaining:", upcomingCount);
-
-        if (online && upcomingCount <= PREFETCH_THRESHOLD) {
-          console.log("Prefetch threshold reached. Loading more songs.");
-
-          void seedFrom(song);
-        }
-      }
+  if (online && upcomingCount <= threshold) {
+    modeRef.current = "recommend";
+    void seedFrom(song);
+  }
+}
 
       return true;
     },
@@ -378,7 +370,7 @@ export function PlayerProvider({
 
       if (auto && repeatRef.current === "one") {
         audio.currentTime = 0;
-        void audio.play().catch(() => {});
+        void audio.play().catch(() => { });
         return;
       }
 
@@ -421,14 +413,11 @@ export function PlayerProvider({
         }
 
         if (!next) {
-          if (
-            modeRef.current === "recommend" &&
-            !refilled &&
-            cur
-          ) {
-            refilled = true;
-            await seedFrom(cur);
-            continue;
+          if (modeRef.current !== "list" && !refilled && cur) {
+                refilled = true;
+                modeRef.current = "recommend";
+                await seedFrom(cur);
+                continue;
           }
 
           if (
@@ -508,7 +497,7 @@ export function PlayerProvider({
           MUTED_KEY,
           audio.muted || audio.volume === 0 ? "1" : "0"
         );
-      } catch {}
+      } catch { }
     };
 
     const onEnded = () => {
@@ -634,10 +623,8 @@ export function PlayerProvider({
         (s) => idOf(s) !== idOf(song)
       );
 
-      if (mode === "list") {
-        const list = given.some(
-          (s) => idOf(s) === idOf(song)
-        )
+      if (mode === "list" ||  mode === "playlist") {
+        const list = given.some((s) => idOf(s) === idOf(song))
           ? given
           : [song, ...given];
 

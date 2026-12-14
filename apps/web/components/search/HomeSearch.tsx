@@ -628,7 +628,7 @@ export default function HomeSearch({
   };
 
   const playSongFrom = (song: Song, _list: Song[], asList = false) =>
-    asList ? player.playSong(song, _list, undefined, { mode: "list" }) : player.playSong(song, []);
+    asList ? player.playSong(song, _list, undefined, { mode: "playlist" }) : player.playSong(song, []);
 
   const shufflePlay = (list: Song[]) => {
     if (list.length === 0) return;
@@ -637,7 +637,7 @@ export default function HomeSearch({
     if (mixed.length > 1 && String(mixed[0]!.id) === currentId) {
       [mixed[0], mixed[1]] = [mixed[1]!, mixed[0]!];
     }
-    player.playSong(mixed[0]!, mixed, undefined, { mode: "list" });
+    player.playSong(mixed[0]!, mixed, undefined, { mode: "playlist" });
   };
 
   const renderSongs = (list: Song[], limit?: number, asList = false) => (
@@ -926,7 +926,7 @@ export default function HomeSearch({
           ) : detail.songs.length === 0 ? (
             <p className="py-10 text-center text-sm text-sec">No songs found here.</p>
           ) : (
-            renderSongs(detail.songs)
+            renderSongs(detail.songs ,  undefined, true)
           )}
           {showSave && detail.songs.length > 0 && (
   <SavePlaylistModal
