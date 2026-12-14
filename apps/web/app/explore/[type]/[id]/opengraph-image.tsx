@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ type: string
 
   return renderOgCard({
     title: pl.name,
-    kind: type === "album" ? "Album" : "Playlist",
+    kind: type === "album" ? "Album" :  type === "song" ? "Song" : "Playlist",
     songCount: pl.songs.length,
     cover: pl.image,
   });

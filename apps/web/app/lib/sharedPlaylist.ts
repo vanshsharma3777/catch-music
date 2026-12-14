@@ -12,7 +12,7 @@ export interface SharedPlaylist {
   description: string;
   image: string;
   isPublic: boolean;
-  explore?: "playlist" | "album";
+  explore?: "playlist" | "album" | "song";
   isOwner: boolean;
   creatorName: string;
   songs: Song[];

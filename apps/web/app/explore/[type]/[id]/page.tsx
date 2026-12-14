@@ -14,8 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pl) return { title: "Not found" };
 
   const title = `${pl.name} on CatchMusic`;
-  const description = `${pl.songs.length} songs. Listen now on CatchMusic.`;
-  const images = pl.image ? [pl.image] : undefined;
+  const description =type === "song" ? "Listen now on CatchMusic." : `${pl.songs.length} songs. Listen now on CatchMusic.`;
   return {
     title,
     description,

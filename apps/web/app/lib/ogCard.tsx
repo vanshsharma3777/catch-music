@@ -7,12 +7,11 @@ const ACCENT = "#E6C875";
 
 export interface OgCardProps {
   title: string;
-  kind: "Playlist" | "Album";
+  kind: "Playlist" | "Album" | "Song";
   songCount: number;
   cover?: string;
 }
 
-/** Satori only reads jpeg/png/gif, so fetch the cover and inline it (null if unusable). */
 async function inlineImage(url?: string): Promise<string | null> {
   if (!url || !/^https?:/i.test(url)) return null;
   try {
@@ -54,7 +53,6 @@ export async function renderOgCard({ title, kind, songCount, cover }: OgCardProp
           fontFamily: "sans-serif",
         }}
       >
-        {/* Left: text */}
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, paddingRight: 40 }}>
           <div style={{ display: "flex", alignItems: "center" }}>
             <div
@@ -108,14 +106,15 @@ export async function renderOgCard({ title, kind, songCount, cover }: OgCardProp
               {title}
             </div>
             <div style={{ display: "flex", marginTop: 22, fontSize: 28, color: "#A3A3A3" }}>
-              {songCount} {songCount === 1 ? "song" : "songs"} · Listen now, even offline
-            </div>
+  {kind === "Song"
+    ? "Listen now, even offline"
+    : `${songCount} ${songCount === 1 ? "song" : "songs"} · Listen now, even offline`}
+</div>
           </div>
 
           <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: ACCENT }}>catchmusic.me</div>
         </div>
 
-        {/* Right: cover on a vinyl */}
         <div style={{ display: "flex", width: 460, alignItems: "center", justifyContent: "center", position: "relative" }}>
           <div
             style={{
@@ -161,7 +160,6 @@ export async function renderOgCard({ title, kind, songCount, cover }: OgCardProp
               </div>
             )}
           </div>
-          {/* play badge */}
           <div
             style={{
               position: "absolute",
@@ -188,6 +186,5 @@ export async function renderOgCard({ title, kind, songCount, cover }: OgCardProp
   );
 }
 
-/** Generic brand card, used when a playlist is private or missing. */
 export const renderFallbackOg = () =>
   renderOgCard({ title: "Save Your Music. Listen Offline.", kind: "Playlist", songCount: 0 });

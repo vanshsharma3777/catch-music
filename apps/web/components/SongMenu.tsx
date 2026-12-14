@@ -15,12 +15,14 @@ import {
   Lock,
   Plus,
   RefreshCw,
+  Share2,
   Trash2,
 } from "lucide-react";
 import type { Song } from "../app/types/songs";
 import { ensureLikesLoaded, toggleLike, useIsLiked } from "../app/lib/likedStore";
 import { isSongCached, toggleCacheSong } from "../app/lib/cacheDb";
 import { CreatePlaylistModal } from "./profile/ProfileModals";
+import SharePlaylistModal from "./playlist/SharePlaylistModal";
 
 type PlaylistLite = { id: string; name: string; isPublic: boolean; songCount: number };
 
@@ -62,6 +64,7 @@ export default function SongMenu({
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const [playlists, setPlaylists] = useState<PlaylistLite[] | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [showShare, setShowShare] = useState(false);
   const [localCached, setLocalCached] = useState(false);
 
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -223,7 +226,6 @@ export default function SongMenu({
       ? "grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted transition hover:bg-white/10 hover:text-pri"
       : "rounded-full bg-black/45 p-1.5 text-white backdrop-blur-md transition-all hover:bg-black/70";
 
-  const canLink = typeof song.url === "string" && /^https?:\/\//i.test(song.url);
 
   return (
     <>
@@ -278,11 +280,16 @@ export default function SongMenu({
                     )}
                     {cached ? "Remove from offline" : "Save offline"}
                   </button>
-                  {canLink && (
-                    <button role="menuitem" className={itemCls} onClick={copyLink}>
-                      <Link2 size={15} className="text-accent" /> Copy link
-                    </button>
-                  )}
+                  <button
+  role="menuitem"
+  className={itemCls}
+  onClick={() => {
+    setShowShare(true);
+    close();
+  }}
+>
+  <Share2 size={15} className="text-accent" /> Share
+</button>
                   {onRemoveFromPlaylist && (
                     <button
                       role="menuitem"
@@ -371,6 +378,19 @@ export default function SongMenu({
           </div>,
           document.body
         )}
+        {showShare &&
+  createPortal(
+    <div onClick={stop} onKeyDown={stop}>
+      <SharePlaylistModal
+        heading="Share song"
+        playlist={{ id: String(song.id), name: title, isPublic: true }}
+        isOwner={false}
+        path={`/explore/song/${encodeURIComponent(String(song.id))}`}
+        onClose={() => setShowShare(false)}
+      />
+    </div>,
+    document.body
+  )}
     </>
   );
 }

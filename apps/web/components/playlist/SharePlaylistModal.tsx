@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy, Globe, Lock, MessageCircle, RefreshCw, Share2, X } from "lucide-react";
+import { Check, Copy, Globe, Heading, Lock, MessageCircle, RefreshCw, Share2, X } from "lucide-react";
 
 interface Props {
   playlist: { id: string; name: string; isPublic: boolean };
   isOwner: boolean;
   path?: string; 
+  heading?: string;
   onClose: () => void;
   onVisibilityChange?: (isPublic: boolean) => void;
 }
 
 
-export default function SharePlaylistModal({ playlist, isOwner, path , onClose, onVisibilityChange }: Props) {
+export default function SharePlaylistModal({ playlist, isOwner, path, heading , onClose, onVisibilityChange }: Props) {
   const [mounted, setMounted] = useState(false);
   const [isPublic, setIsPublic] = useState(playlist.isPublic);
   const [busy, setBusy] = useState(false);
@@ -103,7 +104,7 @@ export default function SharePlaylistModal({ playlist, isOwner, path , onClose, 
       >
         <div className="flex items-center justify-between">
           <div className="min-w-0">
-            <h2 className="text-xl font-extrabold tracking-tight text-pri">Share playlist</h2>
+            <h2 className="text-xl font-extrabold tracking-tight text-pri">{heading}</h2>
             <p className="truncate text-xs text-sec">{playlist.name}</p>
           </div>
           <button
