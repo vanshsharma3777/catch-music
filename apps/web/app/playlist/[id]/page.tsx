@@ -20,9 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, type: "music.playlist", images },
-    twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
-    // private playlists shown to their owner must never be indexed
+    openGraph: { title, description, type: "music.playlist" },
+    twitter: { card: "summary_large_image" , title, description},
     robots: pl.isPublic ? undefined : { index: false, follow: false },
   };
 }

@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    openGraph: { title, description, images },
-    twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
+    openGraph: { title, description },
+    twitter: { card: "summary_large_image" , title, description},
   };
 }
 
