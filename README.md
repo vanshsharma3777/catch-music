@@ -8,7 +8,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 
 <br />
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-catch--music.vercel.app-1DB954?style=for-the-badge&logo=vercel&logoColor=white)](https://catch-music.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-catch--music.vercel.app-1DB954?style=for-the-badge&logo=vercel&logoColor=white)](https://catchmusic.me)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-catch--music-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vanshsharma3777/catch-music)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
