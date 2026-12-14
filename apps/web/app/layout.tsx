@@ -85,11 +85,7 @@ export const viewport: Viewport = {
 };
 
 
-<Script
-  src="https://umami-indol-alpha.vercel.app/script.js"
-  data-website-id="de37cd4a-b7ac-4c9b-aadf-08bfb0e61e97"
-  strategy="afterInteractive"
-/>
+
 
 // Structured data so Google understands what CatchMusic is
 const jsonLd = {
@@ -141,7 +137,11 @@ export default function RootLayout({
           }}
         />
         <Providers>{children}</Providers>
-        <Analytics />
+          <Script
+            src="https://umami-indol-alpha.vercel.app/script.js"
+            data-website-id="de37cd4a-b7ac-4c9b-aadf-08bfb0e61e97"
+            strategy="afterInteractive"
+          />
       </body>
     </html>
   );
