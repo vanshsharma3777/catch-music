@@ -18,7 +18,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 ![Bun](https://img.shields.io/badge/Bun-1.3.6-000000?style=flat-square&logo=bun&logoColor=white)
 ![Turborepo](https://img.shields.io/badge/Turborepo-2.8-EF4444?style=flat-square&logo=turborepo&logoColor=white)
 
-[**Live Demo**](https://catch-music.vercel.app/) · [**Report a Bug**](https://github.com/vanshsharma3777/catch-music/issues) · [**Request a Feature**](https://github.com/vanshsharma3777/catch-music/issues)
+[**Live Demo**](https://catchmusic.me) · [**Report a Bug**](https://github.com/vanshsharma3777/catch-music/issues) · [**Request a Feature**](https://github.com/vanshsharma3777/catch-music/issues)
 
 </div>
 
