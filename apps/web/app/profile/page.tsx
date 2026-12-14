@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import SharePlaylistModal from "../../components/playlist/SharePlaylistModal";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -21,6 +22,7 @@ import {
   Play,
   Plus,
   RefreshCw,
+  Share2,
   Trash2,
 } from "lucide-react";
 
@@ -349,6 +351,7 @@ export default function ProfilePage() {
   const [detail, setDetail] = useState<DetailState | null>(null);
   const [showEdit, setShowEdit] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [sharing, setSharing] = useState<{ id: string; name: string; isPublic: boolean; isOwner: boolean } | null>(null);
 
   const protectedIds = useRef<Set<string>>(new Set());
   const attemptedDeletes = useRef<Set<string>>(new Set());
@@ -731,7 +734,16 @@ const playSongs = (song: Song, list: Song[]) => player.playSong(song, list, unde
                   >
                     <Play size={16} fill="currentColor" /> Play all
                   </button>
-                  {pl.isOwner ? (
+                  <button
+                      type="button"
+                      onClick={() =>
+                        setSharing({ id: pl.id, name: pl.name, isPublic: pl.isPublic, isOwner: pl.isOwner })
+                      }
+                      className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-3 text-xs font-semibold text-pri backdrop-blur-xl transition hover:bg-white/[0.12]"
+                    >
+                      <Share2 size={14} className="text-accent" /> Share
+                    </button>
+                                      {pl.isOwner ? (
                     <button
                       type="button"
                       onClick={() => void deleteCreated(pl.id)}
@@ -1036,6 +1048,23 @@ const playSongs = (song: Song, list: Song[]) => player.playSong(song, list, unde
           }}
         />
       )}
+      {sharing && (
+  <SharePlaylistModal
+    playlist={sharing}
+    isOwner={sharing.isOwner}
+    onClose={() => setSharing(null)}
+    onVisibilityChange={(isPublic) => {
+      setSharing((s) => (s ? { ...s, isPublic } : s));
+      setDetail((d) =>
+        d && d.playlist ? { ...d, playlist: { ...d.playlist, isPublic } } : d
+      );
+      setLists((s) => ({
+        ...s,
+        created: s.created.map((p) => (p.id === sharing.id ? { ...p, isPublic } : p)),
+      }));
+    }}
+  />
+)}
     </div>
   );
 }
