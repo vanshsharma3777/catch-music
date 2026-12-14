@@ -16,6 +16,7 @@ import {
   Check,
   ListPlus,
   Shuffle,
+  Share2,
 } from "lucide-react";
 import { usePlayer, formatAudioTime } from "../player/PlayerContext";
 import { Song } from "../../app/types/songs";
@@ -38,6 +39,8 @@ import {
 import SongMenu from "../SongMenu";
 import { useRouter } from "next/navigation";
 import SavePlaylistModal from "./SavePlaylistModal";
+import { recordPlaylistVisit } from "../../app/lib/historyClient";
+import SharePlaylistModal from "../playlist/SharePlaylistModal";
 
 const RECENT_KEY = "catchmusic_recent_searches";
 const PAGE_SIZE = 24;
@@ -224,8 +227,8 @@ function SongRow({
                 : "Save offline"
           }
           className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition ${isCached
-              ? "bg-accent text-bg"
-              : "text-sec hover:bg-white/10 hover:text-pri"
+            ? "bg-accent text-bg"
+            : "text-sec hover:bg-white/10 hover:text-pri"
             }`}
         >
           {isCaching ? (
@@ -348,6 +351,7 @@ export default function HomeSearch({
   const [playlists, setPlaylists] = useState<Mini[]>([]);
   const [songPage, setSongPage] = useState(0);
   const [moreSongs, setMoreSongs] = useState(false);
+  const [showShare, setShowShare] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [detail, setDetail] = useState<DetailState | null>(null);
 
@@ -564,9 +568,11 @@ export default function HomeSearch({
   const openDetail = (type: EntityType, mini: Mini) => {
     const id = ++detailRunRef.current;
     setOpen(false);
-    
-  setShowSave(false);
-  setSavedAs(null);
+
+    setShowSave(false);
+    setShowShare(false);
+    setSavedAs(null);
+
     setDetail({ type, mini, songs: [], loading: true });
     getDetail(type, mini.id)
       .then((d) => {
@@ -627,11 +633,28 @@ export default function HomeSearch({
     }
   };
 
-  const playSongFrom = (song: Song, _list: Song[], asList = false) =>
-    asList ? player.playSong(song, _list, undefined, { mode: "playlist" }) : player.playSong(song, []);
+  const detailHref =
+    detail && detail.type !== "artist"
+      ? `/explore/${detail.type}/${encodeURIComponent(detail.mini.id)}`
+      : null;
+
+  const trackDetail = () => {
+    if (detail && detailHref) {
+      recordPlaylistVisit({ href: detailHref, name: detail.mini.title, image: detail.mini.image });
+    }
+  };
+
+  const playSongFrom = (song: Song, _list: Song[], asList = false) => {
+    if (asList) trackDetail();
+    return asList
+      ? player.playSong(song, _list, undefined, { mode: "playlist" })
+      : player.playSong(song, []);
+  };
+
 
   const shufflePlay = (list: Song[]) => {
     if (list.length === 0) return;
+    trackDetail()
     const mixed = shuffleList(list);
     const currentId = String(player.currentSong?.id ?? "");
     if (mixed.length > 1 && String(mixed[0]!.id) === currentId) {
@@ -915,9 +938,21 @@ export default function HomeSearch({
                       </>
                     )}
                   </button>
+
+                )}
+
+                {detail.type !== "artist" && (
+                  <button
+                    type="button"
+                    disabled={detail.loading}
+                    onClick={() => setShowShare(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-5 py-3 text-sm font-bold text-pri backdrop-blur-xl transition hover:bg-white/[0.13] active:scale-95 disabled:opacity-60"
+                  >
+                    <Share2 size={16} className="text-accent" /> Share
+                  </button>
                 )}
               </div>
-              
+
             </div>
           </div>
 
@@ -926,15 +961,24 @@ export default function HomeSearch({
           ) : detail.songs.length === 0 ? (
             <p className="py-10 text-center text-sm text-sec">No songs found here.</p>
           ) : (
-            renderSongs(detail.songs ,  undefined, true)
+            renderSongs(detail.songs, undefined, true)
           )}
           {showSave && detail.songs.length > 0 && (
-  <SavePlaylistModal
-    originalName={detail.mini.title}
-    image={detail.mini.image}
-    songs={detail.songs}
-    onClose={() => setShowSave(false)}
-    onSaved={(name) => setSavedAs(name)}
+            <SavePlaylistModal
+              originalName={detail.mini.title}
+              image={detail.mini.image}
+              songs={detail.songs}
+              onClose={() => setShowSave(false)}
+              onSaved={(name) => setSavedAs(name)}
+            />
+            
+          )}
+          {showShare && detailHref && (
+  <SharePlaylistModal
+    playlist={{ id: detail.mini.id, name: detail.mini.title, isPublic: true }}
+    isOwner={false}
+    path={detailHref}
+    onClose={() => setShowShare(false)}
   />
 )}
         </section>
@@ -963,8 +1007,8 @@ export default function HomeSearch({
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold backdrop-blur-xl transition ${tab === t.id
-                      ? "bg-accent text-bg"
-                      : "bg-white/[0.06] text-sec hover:bg-white/[0.12] hover:text-pri"
+                    ? "bg-accent text-bg"
+                    : "bg-white/[0.06] text-sec hover:bg-white/[0.12] hover:text-pri"
                     }`}
                 >
                   {t.label}

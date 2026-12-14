@@ -40,6 +40,8 @@ import ContactDropdown, { CONTACTS } from "../components/ContactDropDown";
 import { signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import RecentPlaylistsChip from "../components/home/RecentPlaylistsChip";
+import HistoryChip from "../components/home/HistoryChip";
 
 const HOME_COUNT = 18;
 const MAX_RANDOM_PAGE = 5;
@@ -243,9 +245,8 @@ function MobileMenu({
             <span className="flex-1">Contact</span>
             <ChevronDown
               size={16}
-              className={`text-muted transition-transform duration-200 ${
-                contactOpen ? "rotate-180" : ""
-              }`}
+              className={`text-muted transition-transform duration-200 ${contactOpen ? "rotate-180" : ""
+                }`}
             />
           </button>
 
@@ -374,7 +375,7 @@ export default function HomePage() {
                       console.error("Message:", err.message);
                     });
                 }
-              } catch {}
+              } catch { }
             }
           }
 
@@ -674,28 +675,8 @@ export default function HomePage() {
                     </span>
                   </button>
 
-                  {favoriteSingers.slice(0, 2).map((singer) => (
-                    <button
-                      key={singer.id}
-                      onClick={() => router.push(`/favorite-singers?singers=${singer.id}`)}
-                      className={chip}
-                    >
-                      <CoverImage
-                        src={singer.image}
-                        name={singer.name}
-                        kind="singer"
-                        className="h-11 w-11 rounded-xl transition-transform group-hover:scale-105"
-                      />
-                      <span className="min-w-0 text-left">
-                        <span className="block max-w-[9rem] truncate text-sm font-bold text-pri">
-                          {singer.name}
-                        </span>
-                        <span className="block max-w-[9rem] truncate text-xs text-sec">
-                          {singer.genre}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
+                  <RecentPlaylistsChip />
+                  <HistoryChip />
                 </div>
               </div>
 

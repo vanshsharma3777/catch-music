@@ -7,11 +7,13 @@ import { Check, Copy, Globe, Lock, MessageCircle, RefreshCw, Share2, X } from "l
 interface Props {
   playlist: { id: string; name: string; isPublic: boolean };
   isOwner: boolean;
+  path?: string; 
   onClose: () => void;
   onVisibilityChange?: (isPublic: boolean) => void;
 }
 
-export default function SharePlaylistModal({ playlist, isOwner, onClose, onVisibilityChange }: Props) {
+
+export default function SharePlaylistModal({ playlist, isOwner, path , onClose, onVisibilityChange }: Props) {
   const [mounted, setMounted] = useState(false);
   const [isPublic, setIsPublic] = useState(playlist.isPublic);
   const [busy, setBusy] = useState(false);
@@ -37,8 +39,7 @@ export default function SharePlaylistModal({ playlist, isOwner, onClose, onVisib
 
   if (!mounted) return null;
 
-  const url = `${window.location.origin}/playlist/${encodeURIComponent(playlist.id)}`;
-  const text = `Listen to "${playlist.name}" on CatchMusic`;
+  const url = `${window.location.origin}${path ?? `/playlist/${encodeURIComponent(playlist.id)}`}`;  const text = `Listen to "${playlist.name}" on CatchMusic`;
 
   const makePublic = async (next: boolean) => {
     setBusy(true);

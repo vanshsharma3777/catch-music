@@ -334,3 +334,34 @@ export const songLyrics = pgTable("song_lyrics", {
 
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const playHistory = pgTable(
+  "play_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    songId: text("song_id").notNull(),
+    songData: jsonb("song_data"),
+    playedAt: timestamp("played_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("idx_play_history_user_played").on(t.userId, t.playedAt),
+    uniqueIndex("idx_play_history_unique").on(t.userId, t.songId),
+  ]
+);
+
+export const recentPlaylist = pgTable(
+  "recent_playlist",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    href: text("href").notNull(), // where to open it: /playlist/:id or /explore/:type/:id
+    name: text("name").notNull(),
+    image: text("image"),
+    visitedAt: timestamp("visited_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("idx_recent_playlist_user_visited").on(t.userId, t.visitedAt),
+    uniqueIndex("idx_recent_playlist_unique").on(t.userId, t.href),
+  ]
+);

@@ -99,6 +99,13 @@
       "when": 1797187819772,
       "tag": "0013_handy_magma",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797241284319,
+      "tag": "0014_fearless_lifeguard",
+      "breakpoints": true
     }
   ]
 }

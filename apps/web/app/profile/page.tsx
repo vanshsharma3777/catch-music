@@ -43,6 +43,7 @@ import { CreatePlaylistModal, EditProfileModal } from "../../components/profile/
 import SongMenu from "../../components/SongMenu";
 import { markLiked } from "../lib/likedStore";
 import Toaster, { useToaster } from "../../components/connectivity/Toaster";
+import { recordPlaylistVisit } from "../lib/historyClient";
 
 type Tab = "overview" | "liked" | "saved" | "created";
 
@@ -543,6 +544,15 @@ export default function ProfilePage() {
 const playSongs = (song: Song, list: Song[]) => player.playSong(song, list, undefined, { mode: "list" });
   const isPlayingSong = (s: Song) => String(player.currentSong?.id) === String(s.id) && player.isPlaying;
 
+const playInPlaylist = (pl: PlaylistWithSongs, song: Song) => {
+  recordPlaylistVisit({
+    href: `/playlist/${encodeURIComponent(pl.id)}`,
+    name: pl.name,
+    image: pl.image || pl.previewImage,
+  });
+  playSongs(song, pl.songs);
+};
+
   if (status === "loading" || status === "unauthenticated") {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center space-y-4 bg-bg text-pri">
@@ -729,7 +739,7 @@ const playSongs = (song: Song, list: Song[]) => player.playSong(song, list, unde
                   <button
                     type="button"
                     disabled={pl.songs.length === 0}
-                    onClick={() => pl.songs[0] && playSongs(pl.songs[0], pl.songs)}
+                    onClick={() => pl.songs[0] &&  playInPlaylist(pl, pl.songs[0])}
                     className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-bg shadow-lg shadow-black/30 transition hover:scale-105 disabled:opacity-40"
                   >
                     <Play size={16} fill="currentColor" /> Play all
@@ -778,7 +788,7 @@ const playSongs = (song: Song, list: Song[]) => player.playSong(song, list, unde
                     song={song}
                     index={i}
                     playing={isPlayingSong(song)}
-                    onPlay={() => playSongs(song, pl.songs)}
+                    onPlay={() => playInPlaylist(pl, song)} 
                     menu={
                       <SongMenu
                         variant="row"

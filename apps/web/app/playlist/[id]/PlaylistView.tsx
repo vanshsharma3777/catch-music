@@ -22,6 +22,8 @@ import { AmbientBackground } from "../../../components/AmbientBackground";
 import SongMenu from "../../../components/SongMenu";
 import type { SharedPlaylist } from "../../lib/sharedPlaylist";
 import type { Song } from "../../types/songs";
+import SavePlaylistModal from "../../../components/search/SavePlaylistModal";
+import { recordPlaylistVisit } from "../../lib/historyClient";
 import SharePlaylistModal from "../../../components/playlist/SharePlaylistModal";
 
 function shuffled<T>(arr: T[]): T[] {
@@ -46,11 +48,14 @@ export default function PlaylistView({ initial }: { initial: SharedPlaylist }) {
 
   const authed = status === "authenticated";
   const songs = pl.songs;
-  const path = `/playlist/${encodeURIComponent(pl.id)}`;
+  const path = pl.explore
+  ? `/explore/${pl.explore}/${encodeURIComponent(pl.id)}`
+  : `/playlist/${encodeURIComponent(pl.id)}`;
+const [showSave, setShowSave] = useState(false);
 
   // Logged-in viewers: find out if they already saved it
   useEffect(() => {
-    if (!authed || pl.isOwner) return;
+    if (!authed || pl.isOwner || pl.explore) return;
     let cancelled = false;
     fetch(`/api/playlists/${encodeURIComponent(pl.id)}`)
       .then((r) => r.json())
@@ -61,9 +66,13 @@ export default function PlaylistView({ initial }: { initial: SharedPlaylist }) {
     return () => {
       cancelled = true;
     };
-  }, [authed, pl.id, pl.isOwner]);
+  }, [authed, pl.id, pl.isOwner ,  pl.explore]);
 
-  const playFrom = (song: Song) => player.playSong(song, songs, undefined, { mode: "list" });
+const playFrom = (song: Song) => {
+  recordPlaylistVisit({ href: path, name: pl.name, image: pl.image });
+  player.playSong(song, songs, undefined, { mode: "list" });
+};
+
   const playAll = () => songs[0] && playFrom(songs[0]);
   const shuffleAll = () => {
     if (!songs.length) return;
@@ -76,6 +85,10 @@ export default function PlaylistView({ initial }: { initial: SharedPlaylist }) {
       void signIn("google", { callbackUrl: path });
       return;
     }
+     if (pl.explore) {
+    setShowSave(true);
+    return;
+  }
     setSaving(true);
     setMessage(null);
     try {
@@ -215,13 +228,26 @@ export default function PlaylistView({ initial }: { initial: SharedPlaylist }) {
       </main>
 
       {showShare && (
-        <SharePlaylistModal
-          playlist={{ id: pl.id, name: pl.name, isPublic: pl.isPublic }}
-          isOwner={pl.isOwner}
-          onClose={() => setShowShare(false)}
-          onVisibilityChange={(isPublic) => setPl((p) => ({ ...p, isPublic }))}
-        />
-      )}
+  <SharePlaylistModal
+    playlist={{ id: pl.id, name: pl.name, isPublic: pl.isPublic }}
+    isOwner={pl.isOwner}
+    path={path}
+    onClose={() => setShowShare(false)}
+    onVisibilityChange={(isPublic) => setPl((p) => ({ ...p, isPublic }))}
+  />
+)}
+{showSave && (
+  <SavePlaylistModal
+    originalName={pl.name}
+    image={pl.image}
+    songs={songs}
+    onClose={() => setShowSave(false)}
+    onSaved={(n) => {
+      setSaved(true);
+      setMessage(`Saved as "${n}".`);
+    }}
+  />
+)}
     </div>
   );
 }
