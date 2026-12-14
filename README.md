@@ -49,7 +49,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 
 The project uses a **Bun + Turborepo monorepo** to organize its web app, worker service, and shared packages.
 
-🔗 **Live demo:** [https://catch-music.vercel.app/](https://catch-music.vercel.app/)
+🔗 **Live demo:** [https://catch-music.vercel.app/](https://catchmusic.me/)
 
 ---
 
@@ -293,7 +293,7 @@ CatchMusic can cache supported songs in **browser storage** for potential offlin
 
 ## ☁️ Deployment
 
-🌐 **Live website:** [catch-music.vercel.app](https://catch-music.vercel.app/)
+🌐 **Live website:** [catchmusic.me](https://catchmusic.me/)
 
 - Configure the web app's environment variables in [Vercel](https://vercel.com/) or your chosen hosting platform.
 - Configure the worker's environment variables on the platform where the worker runs.
@@ -350,7 +350,7 @@ Check the repository's [`LICENSE`](https://github.com/vanshsharma3777/catch-musi
 [![GitHub](https://img.shields.io/badge/GitHub-@vanshsharma3777-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/vanshsharma3777)
 
 - 📦 Repository: [catch-music](https://github.com/vanshsharma3777/catch-music)
-- 🌐 Live website: [catch-music.vercel.app](https://catch-music.vercel.app/)
+- 🌐 Live website: [catchmusic.me](https://catchmusic.me/)
 
 ---
 
