@@ -1,21 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { Redirect, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, gold, radius } from "../constants/theme";
 import { AmbientBackground } from "../components/ui/AmbientBackground";
 import { FadeIn } from "../components/ui/FadeIn";
 import { GlowCard } from "../components/ui/GlowCard";
 import { Logo } from "../components/ui/Logo";
-import { isSuccessResponse } from "@react-native-google-signin/google-signin";
 import { useAuth } from "../providers/AuthProvider";
-
-GoogleSignin.configure({
-  webClientId: "YOUR_GOOGLE_WEB_CLIENT_ID",
-});
+import { AuthCancelled } from "../lib/auth/errors";
 
 function Ring({ delay, size }: { delay: number; size: number }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -28,11 +23,18 @@ function Ring({ delay, size }: { delay: number; size: number }) {
   }, [v, delay]);
 
   return (
-    <Animated.View style={[styles.ring, {
-      width: size, height: size, borderRadius: size / 2,
-      opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
-      transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }],
-    }]} />
+    <Animated.View
+      style={[
+        styles.ring,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
+          transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }],
+        },
+      ]}
+    />
   );
 }
 
@@ -52,7 +54,7 @@ function Emblem() {
 export default function SignInScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { status, signIn } = useAuth();
+  const { status, signInWithGoogle } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,27 +64,12 @@ export default function SignInScreen() {
     if (loading) return;
     setLoading(true);
     setError(null);
-
     try {
-      await GoogleSignin.hasPlayServices();
-
-const response = await GoogleSignin.signIn();
-
-if (!isSuccessResponse(response)) {
-  throw new Error("Google Sign-In was cancelled.");
-}
-
-const { idToken } = response.data;
-
-if (!idToken) {
-  throw new Error("Google ID token not received.");
-}
-
-await signIn(idToken);
-router.replace("/home" as never);
+      await signInWithGoogle(); // on success status flips to "signedIn" and the Redirect above runs
     } catch (e) {
-      console.error("Google Sign-In Error:", e);
-      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      if (!(e instanceof AuthCancelled)) {
+        setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -99,7 +86,9 @@ router.replace("/home" as never);
       </View>
 
       <View style={styles.center}>
-        <FadeIn><Emblem /></FadeIn>
+        <FadeIn>
+          <Emblem />
+        </FadeIn>
 
         <FadeIn delay={150} style={{ alignItems: "center", gap: 10 }}>
           <Text style={styles.title}>
@@ -112,16 +101,13 @@ router.replace("/home" as never);
 
         <FadeIn delay={300} style={{ width: "100%" }}>
           <GlowCard strong corner={28} innerStyle={{ padding: 22, gap: 14 }}>
-            <Pressable onPress={onPress} disabled={loading}
-              style={({ pressed }) => [
-                styles.google,
-                pressed && { transform: [{ scale: 0.98 }] },
-                loading && { opacity: 0.7 },
-              ]}>
-              <Ionicons name="logo-google" size={20} color="#111" />
-              <Text style={styles.googleText}>
-                {loading ? "Connecting..." : "Continue with Google"}
-              </Text>
+            <Pressable
+              onPress={onPress}
+              disabled={loading}
+              style={({ pressed }) => [styles.google, pressed && { transform: [{ scale: 0.98 }] }, loading && { opacity: 0.7 }]}
+            >
+              {loading ? <ActivityIndicator size="small" color="#111" /> : <Ionicons name="logo-google" size={20} color="#111" />}
+              <Text style={styles.googleText}>{loading ? "Connecting..." : "Continue with Google"}</Text>
             </Pressable>
 
             {error ? (
@@ -137,8 +123,8 @@ router.replace("/home" as never);
               <View style={styles.line} />
             </View>
 
-            <Text style={styles.devNote}>
-              Your account is securely authenticated with Google.
+            <Text style={styles.note}>
+              New here? Continuing with Google creates your account automatically.
             </Text>
           </GlowCard>
         </FadeIn>
@@ -181,7 +167,7 @@ const styles = StyleSheet.create({
   errText: { color: colors.error, fontSize: 12, flex: 1 },
   divider: { flexDirection: "row", alignItems: "center", gap: 10 },
   line: { flex: 1, height: 1, backgroundColor: colors.borderLight },
-  devNote: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: "center" },
+  note: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: "center" },
   bottom: { alignItems: "center", gap: 6 },
   foot: { color: colors.muted, fontSize: 12 },
 });

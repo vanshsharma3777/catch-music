@@ -1,7 +1,7 @@
-import { getToken } from "./authStore";
+import { getToken, notifyUnauthorized } from "./authStore";
 
 export const API_BASE = (
-  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000"
+  process.env.EXPO_PUBLIC_API_URL ?? "https://catchmusic.me"
 ).replace(/\/$/, "");
 
 export class ApiError extends Error {
@@ -35,6 +35,10 @@ export async function api<T>(path: string, { auth = true, headers, ...init }: Op
   }
 
   const json = await res.json().catch(() => null);
+
+  // Token expired / revoked: log the user out everywhere
+  if (res.status === 401 && auth && token) notifyUnauthorized();
+
   if (!res.ok || json?.success === false) {
     throw new ApiError(json?.error || `Request failed (${res.status})`, res.status, json?.code);
   }

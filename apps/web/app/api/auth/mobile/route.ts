@@ -11,6 +11,7 @@ const client = new OAuth2Client();
 const adapter = DrizzleAdapter(db);
 
 const AUDIENCES = [
+  process.env.GOOGLE_CLIENT_ID,       
   process.env.GOOGLE_WEB_CLIENT_ID,
   process.env.GOOGLE_IOS_CLIENT_ID,
   process.env.GOOGLE_ANDROID_CLIENT_ID,

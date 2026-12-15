@@ -87,10 +87,10 @@ export function ProfileDrawer({
     setTimeout(() => router.push(route as never), 120);
   };
 
-  const logout = () => {
+  const logout =async () => {
     onClose();
     closePlayer();
-    signOut();
+    await signOut();
     router.replace("/welcome" as never);
   };
 
