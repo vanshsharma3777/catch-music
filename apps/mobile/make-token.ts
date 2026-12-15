@@ -2,6 +2,7 @@
 import jwt from "jsonwebtoken";
 
 const jwtSecret = process.env.MOBILE_JWT_SECRET;
+export function createNewToken(){
 if(!jwtSecret){
    throw new Error("JWT SECRET not found during token creation")
 }
@@ -11,4 +12,5 @@ const token = jwt.sign(
   { expiresIn: "30d", algorithm: "HS256" }
 );
 
-console.log(token)
+return token;
+}

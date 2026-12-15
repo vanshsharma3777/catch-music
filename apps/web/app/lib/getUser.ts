@@ -13,18 +13,28 @@ export type AuthSession = {
 };
 
 export async function getUser(req?: Request): Promise<AuthSession | null> {
-  const session = await getServerSession(authOptions);
-  if (session?.user?.email) { 
-    return {
-      user: { 
-        id: (session.user as any).id as string,
-        email: session.user.email ?? null,
-        name: session.user.name ?? null,
-        image: session.user.image ?? null,
-      },
-    };
+
+  // 1. Try existing NextAuth session (Web)
+  try {
+    const session = await getServerSession(authOptions);
+
+    if (session?.user?.email) {
+      return {
+        user: {
+          id: (session.user as any).id ?? "",
+          email: session.user.email,
+          name: session.user.name ?? null,
+          image: session.user.image ?? null,
+        },
+      };
+    }
+  } catch (error) {
+    console.error("NextAuth session lookup failed:", error);
   }
+
+  // 2. Read Authorization header (Mobile)
   let header: string | null = null;
+
   if (req) {
     header = req.headers.get("authorization");
   } else {
@@ -36,28 +46,43 @@ export async function getUser(req?: Request): Promise<AuthSession | null> {
     }
   }
 
-  if (header?.startsWith("Bearer ")) {
-    try {
-      const payload = jwt.verify(header.slice(7), process.env.MOBILE_JWT_SECRET!, {
-        algorithms: ["HS256"],
-      }) as JwtPayload;
-
-      const email = payload.email as string | undefined;
-      if (!email) return null;
-
-      return {
-        user: {
-          id: (payload.sub as string) ?? "",
-          email,
-          name: (payload.name as string) ?? null,
-          image: (payload.picture as string) ?? null,
-        },
-      };
-    } catch (e) {
-      console.log("JWT verify failed:", e);
-      return null;
-    }
+  if (!header?.startsWith("Bearer ")) {
+    return null;
   }
 
-  return null;
+  // 3. Verify Mobile JWT
+  try {
+    const secret = process.env.MOBILE_JWT_SECRET;
+
+    if (!secret) {
+      console.error("MOBILE_JWT_SECRET is missing");
+      return null;
+    }
+
+    const token = header.slice(7).trim();
+
+    const payload = jwt.verify(token, secret, {
+      algorithms: ["HS256"],
+    }) as JwtPayload;
+
+    if (
+      typeof payload.sub !== "string" ||
+      typeof payload.email !== "string"
+    ) {
+      return null;
+    }
+
+    return {
+      user: {
+        id: payload.sub,
+        email: payload.email,
+        name: typeof payload.name === "string" ? payload.name : null,
+        image: typeof payload.picture === "string" ? payload.picture : null,
+      },
+    };
+
+  } catch (error) {
+    console.error("Mobile JWT verification failed:", error);
+    return null;
+  }
 }

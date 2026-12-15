@@ -3,13 +3,19 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-nativ
 import { Redirect, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, Ionicons } from "@expo/vector-icons";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, gold, radius } from "../constants/theme";
 import { AmbientBackground } from "../components/ui/AmbientBackground";
 import { FadeIn } from "../components/ui/FadeIn";
 import { GlowCard } from "../components/ui/GlowCard";
 import { Logo } from "../components/ui/Logo";
+import { isSuccessResponse } from "@react-native-google-signin/google-signin";
 import { useAuth } from "../providers/AuthProvider";
+
+GoogleSignin.configure({
+  webClientId: "YOUR_GOOGLE_WEB_CLIENT_ID",
+});
 
 function Ring({ delay, size }: { delay: number; size: number }) {
   const v = useRef(new Animated.Value(0)).current;
@@ -20,19 +26,13 @@ function Ring({ delay, size }: { delay: number; size: number }) {
     loop.start();
     return () => loop.stop();
   }, [v, delay]);
+
   return (
-    <Animated.View
-      style={[
-        styles.ring,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
-          transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }],
-        },
-      ]}
-    />
+    <Animated.View style={[styles.ring, {
+      width: size, height: size, borderRadius: size / 2,
+      opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
+      transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1.7] }) }],
+    }]} />
   );
 }
 
@@ -62,11 +62,28 @@ export default function SignInScreen() {
     if (loading) return;
     setLoading(true);
     setError(null);
+
     try {
-      await signIn();
-      router.replace("/home" as never);
+      await GoogleSignin.hasPlayServices();
+
+const response = await GoogleSignin.signIn();
+
+if (!isSuccessResponse(response)) {
+  throw new Error("Google Sign-In was cancelled.");
+}
+
+const { idToken } = response.data;
+
+if (!idToken) {
+  throw new Error("Google ID token not received.");
+}
+
+await signIn(idToken);
+router.replace("/home" as never);
     } catch (e) {
+      console.error("Google Sign-In Error:", e);
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+    } finally {
       setLoading(false);
     }
   };
@@ -82,9 +99,7 @@ export default function SignInScreen() {
       </View>
 
       <View style={styles.center}>
-        <FadeIn>
-          <Emblem />
-        </FadeIn>
+        <FadeIn><Emblem /></FadeIn>
 
         <FadeIn delay={150} style={{ alignItems: "center", gap: 10 }}>
           <Text style={styles.title}>
@@ -97,13 +112,16 @@ export default function SignInScreen() {
 
         <FadeIn delay={300} style={{ width: "100%" }}>
           <GlowCard strong corner={28} innerStyle={{ padding: 22, gap: 14 }}>
-            <Pressable
-              onPress={onPress}
-              disabled={loading}
-              style={({ pressed }) => [styles.google, pressed && { transform: [{ scale: 0.98 }] }, loading && { opacity: 0.7 }]}
-            >
+            <Pressable onPress={onPress} disabled={loading}
+              style={({ pressed }) => [
+                styles.google,
+                pressed && { transform: [{ scale: 0.98 }] },
+                loading && { opacity: 0.7 },
+              ]}>
               <Ionicons name="logo-google" size={20} color="#111" />
-              <Text style={styles.googleText}>{loading ? "Connecting..." : "Continue with Google"}</Text>
+              <Text style={styles.googleText}>
+                {loading ? "Connecting..." : "Continue with Google"}
+              </Text>
             </Pressable>
 
             {error ? (
@@ -120,7 +138,7 @@ export default function SignInScreen() {
             </View>
 
             <Text style={styles.devNote}>
-              Dev mode: signing in with your test token. Real Google sign-in comes later.
+              Your account is securely authenticated with Google.
             </Text>
           </GlowCard>
         </FadeIn>
@@ -146,7 +164,8 @@ const styles = StyleSheet.create({
   ring: { position: "absolute", borderWidth: 1.5, borderColor: colors.primary },
   emblemCore: {
     width: 104, height: 104, borderRadius: 52, alignItems: "center", justifyContent: "center",
-    shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 28, shadowOffset: { width: 0, height: 10 }, elevation: 12,
+    shadowColor: colors.primary, shadowOpacity: 0.5, shadowRadius: 28,
+    shadowOffset: { width: 0, height: 10 }, elevation: 12,
   },
   title: { color: colors.pri, fontSize: 32, fontWeight: "900", letterSpacing: -1, textAlign: "center" },
   sub: { color: colors.sec, fontSize: 15, lineHeight: 22, textAlign: "center", maxWidth: 320 },

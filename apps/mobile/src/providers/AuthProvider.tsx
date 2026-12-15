@@ -6,24 +6,50 @@ type Status = "loading" | "signedOut" | "signedIn";
 
 type AuthContextType = {
   status: Status;
-  signIn: () => Promise<void>;
+  signIn: (idToken: string) => Promise<void>;
   signOut: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [status, setStatus] = useState<Status>("loading");
 
- useEffect(() => { const token = getToken(); setStatus(token ? "signedIn" : "signedOut"); }, []);
+  useEffect(() => {
+    const initialize = async () => {
+      try {
+        const token = await getToken();
+        setStatus(token ? "signedIn" : "signedOut");
+      } catch {
+        setStatus("signedOut");
+      }
+    };
 
-  const signIn = useCallback(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    
-    const token = process.env.EXPO_PUBLIC_DEV_TOKEN;
-    if (!token) throw new Error("Missing EXPO_PUBLIC_DEV_TOKEN in apps/mobile/.env");
+    void initialize();
+  }, []);
 
-    await setToken(token);
+  const signIn = useCallback(async (idToken: string) => {   
+    const response = await fetch(
+      "https://catchmusic.me/api/auth/mobile-login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Google login failed");
+    }
+
+    await setToken(data.token);
     setStatus("signedIn");
   }, []);
 
@@ -37,7 +63,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [status, signIn, signOut]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
