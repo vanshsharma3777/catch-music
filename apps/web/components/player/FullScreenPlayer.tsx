@@ -16,6 +16,7 @@ import {
 } from "./Icons";
 import { LyricsPanel } from "./LyricsPanel";
 import { FloatingPlaybackDock } from "./FloatingPlaybackDock";
+import SharePlaylistButton from "../share/SharePlaylistButton";
 
 const CONTROLS_HIDE_DELAY = 3200;
 
@@ -572,6 +573,14 @@ export function FullScreenPlayer() {
 
           {/* Bottom row */}
           <div className="mt-5 flex w-full items-center gap-3">
+          <SharePlaylistButton
+  playlist={{ id: String(currentSong.id), name: title, isPublic: true }}
+  isOwner={false}
+  path={`/song/${encodeURIComponent(String(currentSong.id))}`}
+  heading="Share song"
+  iconOnly
+  className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.06] text-white backdrop-blur-md transition hover:bg-white/[0.12]"
+/>
             {nextSongCandidate ? (
               <button
                 onClick={nextSong}

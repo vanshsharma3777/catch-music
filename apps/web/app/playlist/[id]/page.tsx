@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${pl.name} · playlist by ${pl.creatorName}`;
   const description =
     pl.description || `${pl.songs.length} ${pl.songs.length === 1 ? "song" : "songs"} on CatchMusic. Listen now.`;
-  const images = pl.image && /^https?:/i.test(pl.image) ? [pl.image] : undefined;
 
   return {
     title,
