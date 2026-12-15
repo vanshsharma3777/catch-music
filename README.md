@@ -8,7 +8,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 
 <br />
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-catch--music.vercel.app-1DB954?style=for-the-badge&logo=vercel&logoColor=white)](https://catch-music.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-catch--music.vercel.app-1DB954?style=for-the-badge&logo=vercel&logoColor=white)](https://catchmusic.me)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-catch--music-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/vanshsharma3777/catch-music)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
@@ -18,7 +18,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 ![Bun](https://img.shields.io/badge/Bun-1.3.6-000000?style=flat-square&logo=bun&logoColor=white)
 ![Turborepo](https://img.shields.io/badge/Turborepo-2.8-EF4444?style=flat-square&logo=turborepo&logoColor=white)
 
-[**Live Demo**](https://catch-music.vercel.app/) · [**Report a Bug**](https://github.com/vanshsharma3777/catch-music/issues) · [**Request a Feature**](https://github.com/vanshsharma3777/catch-music/issues)
+[**Live Demo**](https://catchmusic.me) · [**Report a Bug**](https://github.com/vanshsharma3777/catch-music/issues) · [**Request a Feature**](https://github.com/vanshsharma3777/catch-music/issues)
 
 </div>
 
@@ -49,7 +49,7 @@ Discover music, play your favorite tracks, organize playlists, and cache support
 
 The project uses a **Bun + Turborepo monorepo** to organize its web app, worker service, and shared packages.
 
-🔗 **Live demo:** [https://catch-music.vercel.app/](https://catch-music.vercel.app/)
+🔗 **Live demo:** [https://catch-music.vercel.app/](https://catchmusic.me/)
 
 ---
 
@@ -293,7 +293,7 @@ CatchMusic can cache supported songs in **browser storage** for potential offlin
 
 ## ☁️ Deployment
 
-🌐 **Live website:** [catch-music.vercel.app](https://catch-music.vercel.app/)
+🌐 **Live website:** [catchmusic.me](https://catchmusic.me/)
 
 - Configure the web app's environment variables in [Vercel](https://vercel.com/) or your chosen hosting platform.
 - Configure the worker's environment variables on the platform where the worker runs.
@@ -350,7 +350,7 @@ Check the repository's [`LICENSE`](https://github.com/vanshsharma3777/catch-musi
 [![GitHub](https://img.shields.io/badge/GitHub-@vanshsharma3777-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/vanshsharma3777)
 
 - 📦 Repository: [catch-music](https://github.com/vanshsharma3777/catch-music)
-- 🌐 Live website: [catch-music.vercel.app](https://catch-music.vercel.app/)
+- 🌐 Live website: [catchmusic.me](https://catchmusic.me/)
 
 ---
 
