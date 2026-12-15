@@ -9,11 +9,16 @@
     "backgroundColor": "#030303",
     "ios": {
       "supportsTablet": true,
-      "infoPlist": { "UIBackgroundModes": ["audio"] }
+      "bundleIdentifier": "me.catchmusic.app",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
     },
     "scheme": "catchmusic",
     "android": {
-      "package": "com.catchmusic.app",
+      "package": "me.catchmusic.app",
       "adaptiveIcon": {
         "backgroundColor": "#030303",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -31,7 +36,20 @@
     "plugins": [
   "expo-router",
   "expo-secure-store",
-  ["expo-audio", { "enableBackgroundPlayback": true }]
+  [
+    "@react-native-google-signin/google-signin",
+    {
+      "iosUrlScheme": "com.googleusercontent.apps.450441255861-5ambme6s09cnq64e7tfd560p1t36ifed"
+    }
+  ],
+  [
+    "expo-audio",
+    {
+      "enableBackgroundPlayback": true
+    }
+  ],
+  "expo-status-bar",
+  "expo-web-browser"
 ],
     "extra": {
       "router": {

@@ -14,9 +14,9 @@ export type AuthSession = {
 
 export async function getUser(req?: Request): Promise<AuthSession | null> {
   const session = await getServerSession(authOptions);
-  if (session?.user?.email) {
+  if (session?.user?.email) { 
     return {
-      user: {
+      user: { 
         id: (session.user as any).id as string,
         email: session.user.email ?? null,
         name: session.user.name ?? null,
