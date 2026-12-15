@@ -20,7 +20,7 @@ export const OFFLINE_CHANGED_EVENT = "catchmusic:offline-changed";
 const LEGACY_MANIFEST_KEY = "offline-music-manifest";
 const MANIFEST_PREFIX = "offline-music-manifest:v2:";
 const ACTIVE_USER_KEY = "catchmusic_active_user";
-
+const viaProxy = (url: string) => `/api/proxy/media?url=${encodeURIComponent(url)}`;
 const MIN_AUDIO_BYTES = 10_000; // anything smaller is an error page, not a song
 const SAFETY_MARGIN_BYTES = 3 * 1024 * 1024;
 const FALLBACK_REQUIRED_BYTES = 12 * 1024 * 1024;
@@ -266,7 +266,7 @@ async function downloadAndStore(song: Song, userId: string | null, opts: Downloa
 
     let response: Response;
     try {
-      response = await fetch(audioUrl, { signal: opts.signal });
+      response = await fetch(viaProxy(audioUrl), { signal: opts.signal });
     } catch (error) {
       if (isAbort(error)) throw new OfflineError("ABORTED", "Download cancelled.");
       throw new OfflineError(
@@ -339,7 +339,7 @@ async function downloadAndStore(song: Song, userId: string | null, opts: Downloa
       const imageCache = await caches.open(IMAGE_CACHE_NAME);
       const key = `/cached-artwork/${songId}`;
       if (!(await imageCache.match(key))) {
-        const imageResponse = await fetch(imageUrl, { signal: opts.signal });
+        const imageResponse = await fetch(viaProxy(imageUrl), { signal: opts.signal });
         if (imageResponse.ok && imageResponse.status === 200) await imageCache.put(key, imageResponse);
       }
       if (await imageCache.match(key)) imageCacheKey = key;

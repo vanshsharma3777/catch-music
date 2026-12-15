@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async () => {
     await new Promise((resolve) => setTimeout(resolve, 700));
-
+    
     const token = process.env.EXPO_PUBLIC_DEV_TOKEN;
     if (!token) throw new Error("Missing EXPO_PUBLIC_DEV_TOKEN in apps/mobile/.env");
 
