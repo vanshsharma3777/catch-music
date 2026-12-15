@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { engine } from "../lib/audioEngine";
+import { getOfflineUri } from "../lib/offlineStore";
 import { registerPlayHandler } from "../lib/playerBridge";
 import type { Song } from "../types/song";
 import type { EngineStatus, RepeatMode } from "../types/player";
@@ -30,6 +31,8 @@ type PlayerActions = {
   seek: (seconds: number) => void;
   toggleShuffle: () => void;
   cycleRepeat: () => void;
+    openFull: () => void;
+  closePlayer: () => void;
   open: () => void;
   close: () => void;
 
@@ -80,8 +83,7 @@ const previousVolume = useRef(volume > 0 ? volume : 1);
   const startAt = useCallback((q: Song[], o: number[], p: number) => {
     const song = q[o[p] ?? -1];
     if (!song) return;
-    const url = getAudioUrl(song);
-    setQueue(q);
+    const url = getOfflineUri(song.id) ?? getAudioUrl(song);    setQueue(q);
     setOrder(o);
     setPos(p);
     setProgress({ position: 0, duration: Number(song.duration) || 0 });
@@ -245,6 +247,15 @@ const toggleMute = useCallback(() => {
 
     open: () => setExpanded(true),
     close: () => setExpanded(false),
+    openFull: () => setExpanded(true),
+    closePlayer: () => {
+      engine.stop();
+      setQueue([]);
+      setOrder([]);
+      setPos(0);
+      setIsPlaying(false);
+      setExpanded(false);
+    },
 
     volume,
     isMuted,

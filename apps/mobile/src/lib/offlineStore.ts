@@ -127,3 +127,13 @@ export function useIsDownloading(id: string | number | undefined) {
 export function useOfflineSongs(): Song[] {
   return useSyncExternalStore(subscribe, () => songs, () => songs);
 }
+
+export const getOfflineSize = (id: string | number | undefined) => index[String(id)]?.bytes ?? 0;
+
+export function useOfflineBytes(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => Object.values(index).reduce((sum, e) => sum + e.bytes, 0),
+    () => 0
+  );
+}
