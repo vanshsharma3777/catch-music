@@ -92,7 +92,8 @@ export default function SignInScreen() {
 
         <FadeIn delay={150} style={{ alignItems: "center", gap: 10 }}>
           <Text style={styles.title}>
-            Welcome to <Text style={{ color: colors.accent }}>CatchMusic</Text>
+            {/* Welcome to <Text style={{ color: colors.accent }}></Text> */}
+            <Logo/>
           </Text>
           <Text style={styles.sub}>
             Sign in to sync your library and unlock offline caching for every song you love.
@@ -130,10 +131,9 @@ export default function SignInScreen() {
         </FadeIn>
       </View>
 
-      <FadeIn delay={450} style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
-        <Logo size={26} />
+      { <FadeIn delay={450} style={[styles.bottom, { paddingBottom: insets.bottom + 20 }]}>
         <Text style={styles.foot}>Your music. Always with you.</Text>
-      </FadeIn>
+      </FadeIn> }
     </View>
   );
 }

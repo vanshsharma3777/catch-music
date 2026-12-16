@@ -18,6 +18,7 @@ type Item = { icon: IconName; label: string; route: string };
 const ITEMS: Item[] = [
   { icon: "person-outline", label: "Your profile", route: "/profile" },
   { icon: "heart-outline", label: "Liked songs", route: "/liked" },
+  { icon: "time-outline", label: "History", route: "/history" },
   { icon: "list-outline", label: "Created playlists", route: "/playlists" },
   { icon: "bookmark-outline", label: "Saved playlists", route: "/saved-playlists" },
   { icon: "arrow-down-circle-outline", label: "Offline songs", route: "/offline" },

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { engine } from "../lib/audioEngine";
 import { getOfflineUri } from "../lib/offlineStore";
 import { registerPlayHandler } from "../lib/playerBridge";
+import { recordPlay } from "../lib/historyApi";
 import type { Song } from "../types/song";
 import type { EngineStatus, RepeatMode } from "../types/player";
 import { getAudioUrl } from "../lib/songMeta";
@@ -185,6 +186,8 @@ const previousVolume = useRef(volume > 0 ? volume : 1);
   useEffect(() => {
   if (currentSong) {
     addRecentSong(currentSong);
+        recordPlay(currentSong);
+
   }
 }, [currentSong]);
 
