@@ -2,6 +2,17 @@ import { useSyncExternalStore } from "react";
 import { api } from "./api";
 import type { Song } from "../types/song";
 
+type ToggleFn = (song: Song, liked: boolean) => void;
+const toggleSubs = new Set<ToggleFn>();
+
+/** Lets other stores (e.g. the liked list) react to a like/unlike instantly. */
+export function onLikeToggled(fn: ToggleFn) {
+  toggleSubs.add(fn);
+  return () => {
+    toggleSubs.delete(fn);
+  };
+}
+
 let ids = new Set<string>();
 let loaded = false;
 let loading: Promise<void> | null = null;
@@ -65,17 +76,18 @@ function mark(id: string, liked: boolean) {
   else ids.delete(id);
   emit();
 }
-
 export async function toggleLike(song: Song): Promise<boolean> {
   const id = String(song.id);
   const next = !ids.has(id);
   mark(id, next);
+  toggleSubs.forEach((f) => f(song, next));
   try {
     if (next) await api("/api/likes", { method: "POST", body: JSON.stringify({ song }) });
     else await api(`/api/likes?songId=${encodeURIComponent(id)}`, { method: "DELETE" });
     return next;
   } catch (e) {
     mark(id, !next);
+    toggleSubs.forEach((f) => f(song, !next));
     throw e;
   }
 }

@@ -3,6 +3,7 @@ import { API_BASE } from "../lib/api";
 import { getToken, hydrateToken, onUnauthorized, setToken } from "../lib/authStore";
 import { getGoogleIdToken, googleSignOut } from "../lib/auth/google";
 import { resetLikes } from "../lib/likedStore";
+import { resetLikedLibrary } from "../lib/likedLibrary";
 import { clearRecentSongs } from "../lib/recentSongs";
 
 type Status = "loading" | "signedOut" | "signedIn";
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await setToken(null);
       resetLikes();
+      resetLikedLibrary();
       clearRecentSongs();
       setStatus("signedOut");
       await googleSignOut(); 
@@ -37,6 +39,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const idToken = await getGoogleIdToken();
 
     let res: Response;
+    console.log("hitting " , API_BASE)
     try {
       res = await fetch(`${API_BASE}/api/auth/mobile`, {
         method: "POST",
